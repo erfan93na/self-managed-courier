@@ -1,5 +1,6 @@
 import { OcrData, ocrScanImage, v2OrdersCustomerCreateSingleOrder } from '@/openapi';
 import InfoScanner, { InfoScannerRef } from '@/src/components/InfoScanner';
+import { LoadingOverlay } from '@/src/components/LoadingOverlay';
 import { ButtonField, DatePickerField, SelectField, TextField } from '@/src/components/ui-inputs';
 import { useCourierStore } from '@/src/stores/useCourierStore';
 import { OrderFormData, OrderType } from '@/src/types';
@@ -9,7 +10,7 @@ import { toZonedTime } from 'date-fns-tz';
 import Drawer from 'expo-router/drawer';
 import React, { useEffect, useRef, useState } from 'react';
 import { Controller, useForm } from 'react-hook-form';
-import { ActivityIndicator, ScrollView, StyleSheet, TouchableOpacity, View } from 'react-native';
+import { ScrollView, TouchableOpacity, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Toast } from 'toastify-react-native';
 
@@ -111,6 +112,7 @@ export default function AddOrderScreen() {
                 const parsedData = res.data.data;
                 const fields: (keyof OrderFormData & keyof OcrData)[] = [
                     'recipient_first_name',
+                    'recipient_last_name',
                     'address',
                     'postal_code',
                     'city',
@@ -350,16 +352,7 @@ export default function AddOrderScreen() {
 
                 <InfoScanner ref={scannerRef} onCaptured={handleScanResult} />
                 {isFetchingOcr && (
-                    <View
-                        style={{
-                            ...StyleSheet.absoluteFillObject,
-                            justifyContent: 'center',
-                            alignItems: 'center',
-                            backgroundColor: 'rgba(0,0,0,0.5)',
-                        }}
-                    >
-                        <ActivityIndicator size="large" color="#fff" />
-                    </View>
+                    <LoadingOverlay />
                 )}</View>
         </>
     );

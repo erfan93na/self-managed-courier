@@ -56,7 +56,7 @@ const HeaderTab: React.FC<HeaderTabProps> = ({ hub, shift, userInfo, onPress }) 
 
       <View style={styles.vehicleWrapper}>
         <Image source={require('@/src/assets/car.png')} style={styles.vehicleIcon} />
-        <Text style={styles.vehicleText}>EKY0055</Text>
+        {/* <Text style={styles.vehicleText}>EKY0055</Text> */}
       </View>
     </Pressable>
   );

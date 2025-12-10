@@ -4,6 +4,7 @@ import React, { useEffect, useRef, useState } from 'react';
 import {
   Linking,
   StyleSheet,
+  Text,
   useColorScheme,
   View
 } from 'react-native';
@@ -23,10 +24,12 @@ import NextDelivery, { NextDeliveryRef } from '@/src/components/home-modals/next
 import RouteComplete, { RouteCompleteRef } from '@/src/components/home-modals/routeComplete';
 import ScanParcel, { ScanParcelRef } from '@/src/components/home-modals/scanParcel';
 import LoadingBar from '@/src/components/LoadingBar/LoadingBar';
+import { LoadingOverlay } from '@/src/components/LoadingOverlay';
+import UnifiedMap from '@/src/components/UnifiedMap/UnifiedMap';
 import { MapboxAccessToken } from '@/src/config';
+import { useLocation } from '@/src/hooks/useLocation';
 import { lightTheme } from '@/src/utils/theme';
 import { useNavigation } from 'expo-router';
-import UnifiedMap from '@/src/components/UnifiedMap/UnifiedMap';
 
 Mapbox.setAccessToken(MapboxAccessToken);
 
@@ -37,9 +40,7 @@ const HomeScreen = () => {
   const [nextRoute, setNextRoute] = useState(false);
   const [routeList, setRouteList] = useState();
   const [coordinatesToHub, setCoordinatesToHub] = useState([]);
-  const [userCoordinates, setUserCoordinates] = useState([
-    18.087716972537752, 59.28958218184453
-  ]);
+  const [userCoordinates, setUserCoordinates] = useState<[number, number]>();
   const [hubLocation, setHubLocation] = useState(null);
   const [coordinatesToDel, setCoordinatesToDel] = useState(null);
   const [state, setState] = useState(null);
@@ -47,11 +48,14 @@ const HomeScreen = () => {
   const [orderDetails, setOrderDetails] = useState<OrdersOutput | null>(null);
   const [markerOrderIds, setMarkerOrderIds] = useState<number[] | null>(null);
   const [gpsSendInterval, setGpsSendInterval] = useState();
+  const { granted } = useLocation(({ latitude, longitude }) => {
+    setUserCoordinates([longitude, latitude]);
+  });
+
   const routeStartedRef = useRef(false);
   const fetchRouteTimeoutRef = useRef(null);
   const fetchRouteErrorTimeoutRef = useRef(null);
   const { info: userDetails, settings } = useCourierStore()
-
   // Search route
   // Scheduled
   // StartLoading
@@ -403,27 +407,30 @@ const HomeScreen = () => {
         <LoadingBar onRefresh={fetchRoute} />
       )}
 
-      <View style={{ width: '100%', height: '100%' }}>
-        <HeaderTab
-          hub={routeData?.hub ?? undefined}
-          shift={routeData?.shift ?? undefined}
-          userInfo={userDetails}
-          onPress={navigation.openDrawer}
-        />
+      <HeaderTab
+        hub={routeData?.hub ?? undefined}
+        shift={routeData?.shift ?? undefined}
+        userInfo={userDetails}
+        onPress={navigation.openDrawer}
+      />
 
-
-        <UnifiedMap
-          userCoordinates={userCoordinates}
-          hubLocation={hubLocation}
-          coordinatesToHub={coordinatesToHub}
-          route={route}
-          nextRoute={nextRoute}
-          routeList={routeList}
-          coordinatesToDel={coordinatesToDel}
-          zoomLevel={zoomLevel}
-          onSelectMarker={selectMarker}
-        />
-      </View>
+      {granted === false
+        ? <View style={styles.noGrantedView}> <Text style={{ textAlign: 'center', marginTop: 20, color: 'white' }}>
+          Location permission denied. Please enable location services to use the map.
+        </Text></View>
+        : userCoordinates
+          ? <UnifiedMap
+            userCoordinates={userCoordinates}
+            hubLocation={hubLocation}
+            coordinatesToHub={coordinatesToHub}
+            route={route}
+            nextRoute={nextRoute}
+            routeList={routeList}
+            coordinatesToDel={coordinatesToDel}
+            zoomLevel={zoomLevel}
+            onSelectMarker={selectMarker}
+          />
+          : <LoadingOverlay />}
 
       <DirectionToHub
         ref={actionSheetDirectionRef}
@@ -431,7 +438,7 @@ const HomeScreen = () => {
         onPress={() => {
           onToggleArrivedAtHub(true);
           onToggleRouteAssigned(false);
-          setUserCoordinates(hubLocation);
+          // setUserCoordinates(hubLocation);
         }}
         data={routeData}
         hubLocation={hubLocation}
@@ -483,7 +490,7 @@ const HomeScreen = () => {
           onToggleDelivery(false);
           onToggleBarcodeReader(true);
           // setArrivedDelivery(orderDetails.id);
-          setUserCoordinates([orderDetails.lon, orderDetails.lat]);
+          // setUserCoordinates([orderDetails.lon, orderDetails.lat]);
         }}
       />
       <ScanParcel
@@ -608,4 +615,12 @@ const styles = StyleSheet.create({
     height: 60,
     opacity: 0.5,
   },
+  noGrantedView: {
+    padding: 70,
+    zIndex: 10000,
+    ...StyleSheet.absoluteFillObject,
+    justifyContent: 'center',
+    alignItems: 'center',
+    backgroundColor: 'rgba(0,0,0,0.5)',
+  }
 });
