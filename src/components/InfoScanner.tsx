@@ -62,7 +62,7 @@ const InfoScanner = forwardRef<InfoScannerRef, InfoScannerProps>(
 
             try {
                 const photo = await cameraRef.current.takePictureAsync({ quality: 0.5, base64: true, shutterSound: false });
-                onCaptured(photo.base64 ?? null)
+                onCaptured(photo.base64?.replace("data:image/png;base64,", "") ?? null)
 
             } catch (err) {
                 console.warn(err);
