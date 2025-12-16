@@ -130,6 +130,28 @@ export type AddResponse = {
 };
 
 /**
+ * Address
+ */
+export type Address = {
+    /**
+     * Street
+     */
+    street: string;
+    /**
+     * Postal Code
+     */
+    postal_code: string;
+    /**
+     * Country
+     */
+    country: string;
+    /**
+     * City
+     */
+    city?: string | null;
+};
+
+/**
  * AddressFromGeocodeResponse
  */
 export type AddressFromGeocodeResponse = {
@@ -229,6 +251,18 @@ export type AssignOrders = {
 };
 
 /**
+ * Body_Address_scan_file
+ */
+export type BodyAddressScanFile = {
+    /**
+     * File
+     *
+     * Image file to process
+     */
+    file: Blob | File;
+};
+
+/**
  * Body_Authentication_login
  */
 export type BodyAuthenticationLogin = {
@@ -299,18 +333,6 @@ export type BodyCustomerAddOrderBulk = {
 };
 
 /**
- * Body_OCR_scan_file
- */
-export type BodyOcrScanFile = {
-    /**
-     * File
-     *
-     * Image file to process
-     */
-    file: Blob | File;
-};
-
-/**
  * Body_User_upload_user_avatar
  */
 export type BodyUserUploadUserAvatar = {
@@ -350,6 +372,20 @@ export type CitySearchResult = {
      * Lon
      */
     lon: number;
+};
+
+/**
+ * Coordinate
+ */
+export type Coordinate = {
+    /**
+     * Latitude
+     */
+    latitude: number;
+    /**
+     * Longitude
+     */
+    longitude: number;
 };
 
 /**
@@ -395,6 +431,20 @@ export type CountrySearchResult = {
      * Lon
      */
     lon: number;
+};
+
+/**
+ * CourierAvatarOutput
+ */
+export type CourierAvatarOutput = {
+    /**
+     * File Name
+     */
+    file_name: string;
+    /**
+     * File Path
+     */
+    file_path: string;
 };
 
 /**
@@ -565,6 +615,40 @@ export type CourierDataOutput = {
 };
 
 /**
+ * CourierHubOutput
+ */
+export type CourierHubOutput = {
+    /**
+     * Name
+     */
+    name: string;
+};
+
+/**
+ * CourierOutputV2
+ */
+export type CourierOutputV2 = {
+    /**
+     * Hub Id
+     */
+    hub_id: number;
+    /**
+     * Vehicle Type Id
+     */
+    vehicle_type_id: number;
+    /**
+     * Cost Per Hour
+     */
+    cost_per_hour: number;
+    user: CourierUserOutput;
+    hub: CourierHubOutput;
+    /**
+     * Shifts
+     */
+    shifts: Array<CourierShiftOutput>;
+};
+
+/**
  * CourierProfile
  */
 export type CourierProfile = {
@@ -701,6 +785,24 @@ export type CourierShift = {
 };
 
 /**
+ * CourierShiftOutput
+ */
+export type CourierShiftOutput = {
+    /**
+     * Id
+     */
+    id: number;
+    /**
+     * Start Time
+     */
+    start_time: string;
+    /**
+     * Finish Time
+     */
+    finish_time: string;
+};
+
+/**
  * CourierShowShift
  */
 export type CourierShowShift = {
@@ -722,6 +824,41 @@ export type CourierShowShift = {
  * CourierStates
  */
 export type CourierStates = 'ArrivedAtHub' | 'StartLoading' | 'StartRoute' | 'ArrivedAtDelivery' | 'Delivered' | 'Undelivered' | 'StartNextDelivery' | 'ReturnToHub' | 'FinishRoute';
+
+/**
+ * CourierUserOutput
+ */
+export type CourierUserOutput = {
+    /**
+     * Id
+     */
+    id: number;
+    /**
+     * Username
+     */
+    username: string;
+    /**
+     * First Name
+     */
+    first_name: string;
+    /**
+     * Middle Name
+     */
+    middle_name: string;
+    /**
+     * Last Name
+     */
+    last_name: string;
+    /**
+     * Phone Number
+     */
+    phone_number: string;
+    /**
+     * Email
+     */
+    email: string;
+    avatar?: CourierAvatarOutput | null;
+};
 
 /**
  * CreateManualRoute
@@ -913,6 +1050,57 @@ export type GeoCodeResponse = {
      * Lon
      */
     lon: number;
+};
+
+/**
+ * GeoLocation
+ */
+export type GeoLocation = {
+    address: Address;
+    coordinate: Coordinate;
+    /**
+     * Provider
+     */
+    provider: string;
+};
+
+/**
+ * GeoLocationRequest
+ */
+export type GeoLocationRequest = {
+    /**
+     * Street
+     */
+    street: string;
+    /**
+     * City
+     */
+    city?: string | null;
+    /**
+     * Postal Code
+     */
+    postal_code?: string | null;
+    /**
+     * Country
+     */
+    country: string;
+};
+
+/**
+ * GeoLocationResponse
+ *
+ * Geo Location Schema
+ */
+export type GeoLocationResponse = {
+    /**
+     * Success
+     */
+    success: boolean;
+    data: GeoLocation;
+    /**
+     * Message
+     */
+    message: string | null;
 };
 
 /**
@@ -2055,7 +2243,7 @@ export type OcrData = {
      *
      * Recipient First name or organization name
      */
-    recipient_first_name: string;
+    recipient_first_name: string | null;
     /**
      * Recipient Last Name
      *
@@ -2063,29 +2251,29 @@ export type OcrData = {
      */
     recipient_last_name?: string | null;
     /**
-     * Address
+     * Street
      *
-     * Full address of the recipient
+     * street name and number of the recipient
      */
-    address: string;
+    street: string | null;
     /**
      * Postal Code
      *
      * The postal code of the recipient
      */
-    postal_code: string;
+    postal_code: string | null;
     /**
      * City
      *
      * The city which recipient live
      */
-    city: string;
+    city: string | null;
     /**
      * Country
      *
      * The country which recipient live
      */
-    country: string;
+    country: string | null;
     /**
      * Recipient Phone
      *
@@ -2115,39 +2303,33 @@ export type OcrData = {
      *
      * Parcel weight in grams
      */
-    weight_occupation: number;
+    weight_occupation: number | null;
     /**
      * Parcel Piece
      *
      * Parcel piece (e.g., 1/1, 1/2, 3/3)
      */
-    parcel_piece: string;
+    parcel_piece: string | null;
     /**
      * Parcel Contents
      *
      * Parcel contents type
      */
-    parcel_contents: string;
+    parcel_contents: string | null;
     /**
      * Barcode
      *
      * Barcode starting with WAYBILL
      */
-    barcode: string;
-};
-
-/**
- * OCRRequest
- *
- * OCR Request Schema
- */
-export type OcrRequest = {
+    barcode: string | null;
     /**
-     * Image
-     *
-     * Base64 encoded image string
+     * Extracted Lat
      */
-    image: string;
+    extracted_lat?: number | null;
+    /**
+     * Extracted Lon
+     */
+    extracted_lon?: number | null;
 };
 
 /**
@@ -2172,6 +2354,10 @@ export type OcrResponse = {
      * Status message
      */
     message?: string | null;
+    /**
+     * Error Msg
+     */
+    error_msg?: string | null;
 };
 
 /**
@@ -2836,7 +3022,7 @@ export type OrdersOutputV2 = {
     /**
      * Name
      */
-    name: string;
+    name?: string | null;
     /**
      * Lat
      */
@@ -2868,7 +3054,7 @@ export type OrdersOutputV2 = {
     /**
      * Floor
      */
-    floor: number;
+    floor?: number | null;
     /**
      * Needs Identification
      */
@@ -3036,6 +3222,32 @@ export type OverallStatsResults = {
      * Average Route Duration
      */
     average_route_duration: number;
+};
+
+/**
+ * Page[CourierOutputV2]
+ */
+export type PageCourierOutputV2 = {
+    /**
+     * Items
+     */
+    items: Array<CourierOutputV2>;
+    /**
+     * Total
+     */
+    total: number | null;
+    /**
+     * Page
+     */
+    page: number | null;
+    /**
+     * Size
+     */
+    size: number | null;
+    /**
+     * Pages
+     */
+    pages?: number | null;
 };
 
 /**
@@ -8411,6 +8623,36 @@ export type CustomerGetMarkersPolylinesByRouteResponses = {
 
 export type CustomerGetMarkersPolylinesByRouteResponse = CustomerGetMarkersPolylinesByRouteResponses[keyof CustomerGetMarkersPolylinesByRouteResponses];
 
+export type CustomerGetMarkersPolylinesShapeByRouteIdData = {
+    body?: never;
+    path: {
+        /**
+         * Route Id
+         */
+        route_id: number;
+    };
+    query?: never;
+    url: '/customer/routes/markers_polylines_shape/{route_id}';
+};
+
+export type CustomerGetMarkersPolylinesShapeByRouteIdErrors = {
+    /**
+     * Validation Error
+     */
+    422: HttpValidationError;
+};
+
+export type CustomerGetMarkersPolylinesShapeByRouteIdError = CustomerGetMarkersPolylinesShapeByRouteIdErrors[keyof CustomerGetMarkersPolylinesShapeByRouteIdErrors];
+
+export type CustomerGetMarkersPolylinesShapeByRouteIdResponses = {
+    /**
+     * Successful Response
+     */
+    200: GetMarkersPolylinesResponse;
+};
+
+export type CustomerGetMarkersPolylinesShapeByRouteIdResponse = CustomerGetMarkersPolylinesShapeByRouteIdResponses[keyof CustomerGetMarkersPolylinesShapeByRouteIdResponses];
+
 export type CustomerGetAllRoutesData = {
     body?: never;
     path?: never;
@@ -8476,10 +8718,40 @@ export type CustomerGetRouteResponses = {
     /**
      * Successful Response
      */
-    200: RouteWithMissions;
+    200: RouteWithMissionsAndTimeWindow;
 };
 
 export type CustomerGetRouteResponse = CustomerGetRouteResponses[keyof CustomerGetRouteResponses];
+
+export type CustomerGetActualRouteData = {
+    body?: never;
+    path: {
+        /**
+         * Route Id
+         */
+        route_id: number;
+    };
+    query?: never;
+    url: '/customer/actual_routes/{route_id}';
+};
+
+export type CustomerGetActualRouteErrors = {
+    /**
+     * Validation Error
+     */
+    422: HttpValidationError;
+};
+
+export type CustomerGetActualRouteError = CustomerGetActualRouteErrors[keyof CustomerGetActualRouteErrors];
+
+export type CustomerGetActualRouteResponses = {
+    /**
+     * Successful Response
+     */
+    200: ActualRouteWithMissions;
+};
+
+export type CustomerGetActualRouteResponse = CustomerGetActualRouteResponses[keyof CustomerGetActualRouteResponses];
 
 export type CustomerGetCurrentTimeShiftData = {
     body?: never;
@@ -9722,29 +9994,6 @@ export type CourierScoreRouteEndpointResponses = {
 
 export type CourierScoreRouteEndpointResponse = CourierScoreRouteEndpointResponses[keyof CourierScoreRouteEndpointResponses];
 
-export type CourierAddOrderData = {
-    body: OrdersInput;
-    path?: never;
-    query?: never;
-    url: '/courier/orders';
-};
-
-export type CourierAddOrderErrors = {
-    /**
-     * Validation Error
-     */
-    422: HttpValidationError;
-};
-
-export type CourierAddOrderError = CourierAddOrderErrors[keyof CourierAddOrderErrors];
-
-export type CourierAddOrderResponses = {
-    /**
-     * Successful Response
-     */
-    201: unknown;
-};
-
 export type CourierGetProfileData = {
     body?: never;
     path?: never;
@@ -10473,14 +10722,14 @@ export type V2StatsGetTotalGeneralStatsResponses = {
 
 export type V2StatsGetTotalGeneralStatsResponse = V2StatsGetTotalGeneralStatsResponses[keyof V2StatsGetTotalGeneralStatsResponses];
 
-export type OcrScanImageData = {
-    body: OcrRequest;
+export type AddressScanImageData = {
+    body: GeoLocationRequest;
     path?: never;
     query?: never;
-    url: '/api/v1/ocr/scan';
+    url: '/api/v1/address/geolocation';
 };
 
-export type OcrScanImageErrors = {
+export type AddressScanImageErrors = {
     /**
      * Bad Request
      */
@@ -10495,25 +10744,25 @@ export type OcrScanImageErrors = {
     500: ErrorResponse;
 };
 
-export type OcrScanImageError = OcrScanImageErrors[keyof OcrScanImageErrors];
+export type AddressScanImageError = AddressScanImageErrors[keyof AddressScanImageErrors];
 
-export type OcrScanImageResponses = {
+export type AddressScanImageResponses = {
     /**
      * Successful Response
      */
-    200: OcrResponse;
+    200: GeoLocationResponse;
 };
 
-export type OcrScanImageResponse = OcrScanImageResponses[keyof OcrScanImageResponses];
+export type AddressScanImageResponse = AddressScanImageResponses[keyof AddressScanImageResponses];
 
-export type OcrScanFileData = {
-    body: BodyOcrScanFile;
+export type AddressScanFileData = {
+    body: BodyAddressScanFile;
     path?: never;
     query?: never;
-    url: '/api/v1/ocr/scan-file';
+    url: '/api/v1/address/ocr/scan-file';
 };
 
-export type OcrScanFileErrors = {
+export type AddressScanFileErrors = {
     /**
      * Bad Request
      */
@@ -10528,27 +10777,27 @@ export type OcrScanFileErrors = {
     500: ErrorResponse;
 };
 
-export type OcrScanFileError = OcrScanFileErrors[keyof OcrScanFileErrors];
+export type AddressScanFileError = AddressScanFileErrors[keyof AddressScanFileErrors];
 
-export type OcrScanFileResponses = {
+export type AddressScanFileResponses = {
     /**
      * Successful Response
      */
     200: OcrResponse;
 };
 
-export type OcrScanFileResponse = OcrScanFileResponses[keyof OcrScanFileResponses];
+export type AddressScanFileResponse = AddressScanFileResponses[keyof AddressScanFileResponses];
 
-export type OcrGetSchemaInfoData = {
+export type AddressGetSchemaInfoData = {
     body?: never;
     path?: never;
     query?: never;
-    url: '/api/v1/schema/info';
+    url: '/api/v1/address/ocr/schema/info';
 };
 
-export type OcrGetSchemaInfoResponses = {
+export type AddressGetSchemaInfoResponses = {
     /**
-     * Response Ocr Get Schema Info
+     * Response Address Get Schema Info
      *
      * Successful Response
      */
@@ -10557,18 +10806,58 @@ export type OcrGetSchemaInfoResponses = {
     };
 };
 
-export type OcrGetSchemaInfoResponse = OcrGetSchemaInfoResponses[keyof OcrGetSchemaInfoResponses];
+export type AddressGetSchemaInfoResponse = AddressGetSchemaInfoResponses[keyof AddressGetSchemaInfoResponses];
 
-export type OcrHealthCheckData = {
+export type V2CouriersTransportListCouriersData = {
     body?: never;
     path?: never;
-    query?: never;
-    url: '/api/v1/health';
+    query?: {
+        /**
+         * Hub Id
+         */
+        hub_id?: number | null;
+        /**
+         * Shift Ids
+         */
+        shift_ids?: number | null;
+        /**
+         * Vehicle Type Id
+         */
+        vehicle_type_id?: number | null;
+        /**
+         * Search
+         */
+        search?: string | null;
+        /**
+         * Page
+         *
+         * Page number
+         */
+        page?: number;
+        /**
+         * Size
+         *
+         * Page size
+         */
+        size?: number;
+    };
+    url: '/v2/transporter/couriers';
 };
 
-export type OcrHealthCheckResponses = {
+export type V2CouriersTransportListCouriersErrors = {
+    /**
+     * Validation Error
+     */
+    422: HttpValidationError;
+};
+
+export type V2CouriersTransportListCouriersError = V2CouriersTransportListCouriersErrors[keyof V2CouriersTransportListCouriersErrors];
+
+export type V2CouriersTransportListCouriersResponses = {
     /**
      * Successful Response
      */
-    200: unknown;
+    200: PageCourierOutputV2;
 };
+
+export type V2CouriersTransportListCouriersResponse = V2CouriersTransportListCouriersResponses[keyof V2CouriersTransportListCouriersResponses];

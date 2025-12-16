@@ -5,7 +5,7 @@ const prettierPlugin = require("eslint-plugin-prettier");
 module.exports = defineConfig([
   expoConfig,
   {
-    ignores: ["dist/*"],
+    ignores: ["dist/*", "openapi/*"],
 
     plugins: {
       prettier: prettierPlugin,
