@@ -12,8 +12,13 @@ module.exports = defineConfig([
     },
 
     rules: {
-      // Run Prettier as an ESLint rule
-      "prettier/prettier": ["warn"],
+      "prettier/prettier": [
+        "warn",
+        {
+          tabWidth: 4,
+          useTabs: false,
+        },
+      ],
     },
   },
 ]);
