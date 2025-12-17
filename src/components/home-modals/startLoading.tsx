@@ -1,9 +1,11 @@
-import { courierSetState } from '@/openapi';
-import Button from '@/src/components/Button';
-import CustomBottomSheet, { BottomSheetRef } from '@/src/components/CustomBottomSheet';
-import { Image } from 'expo-image';
-import React, { forwardRef, useCallback } from 'react';
-import { Text, View } from 'react-native';
+import { courierSetState } from "@/openapi";
+import Button from "@/src/components/Button";
+import CustomBottomSheet, {
+  BottomSheetRef,
+} from "@/src/components/CustomBottomSheet";
+import { Image } from "expo-image";
+import React, { forwardRef, useCallback } from "react";
+import { Text, View } from "react-native";
 
 export interface StartLoadingRef {
   open: () => void;
@@ -27,15 +29,15 @@ const StartLoading = forwardRef<StartLoadingRef, StartLoadingProps>(
       try {
         const res = await courierSetState({
           body: {
-            state: 'StartLoading',
+            state: "StartLoading",
             route_id: +data.route_id,
           },
         });
         if (res.status === 250) {
-          console.log('StartLoading:', res.data);
+          console.log("StartLoading:", res.data);
         }
       } catch (e) {
-        console.log('startLoadingError:', e);
+        console.log("startLoadingError:", e);
       }
     }, [data?.route_id]);
 
@@ -47,21 +49,24 @@ const StartLoading = forwardRef<StartLoadingRef, StartLoadingProps>(
     }));
 
     return (
-      <CustomBottomSheet ref={bottomSheetRef} containerStyle={{
-        borderTopRightRadius: 50,
-        borderTopLeftRadius: 50,
-        paddingVertical: 20,
-        overflow: "hidden",
-        backgroundColor: "white",
-      }}>
+      <CustomBottomSheet
+        ref={bottomSheetRef}
+        containerStyle={{
+          borderTopRightRadius: 50,
+          borderTopLeftRadius: 50,
+          paddingVertical: 20,
+          overflow: "hidden",
+          backgroundColor: "white",
+        }}
+      >
         <View style={[styles.actionSheetSmartWrap]}>
           <Image
             style={styles.actionSheetImage}
-            source={require('@/src/assets/loading.png')}
+            source={require("@/src/assets/loading.png")}
           />
 
           <Text style={styles.text}>
-            Please tap on `Start Loading` {'\n'}
+            Please tap on `Start Loading` {"\n"}
             once loading parcels are started.
           </Text>
 
@@ -76,7 +81,7 @@ const StartLoading = forwardRef<StartLoadingRef, StartLoadingProps>(
         </View>
       </CustomBottomSheet>
     );
-  }
+  },
 );
 
 export default StartLoading;

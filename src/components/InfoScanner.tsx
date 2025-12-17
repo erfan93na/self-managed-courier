@@ -1,21 +1,21 @@
 import { CameraType, CameraView, useCameraPermissions } from "expo-camera";
 import React, {
-    forwardRef,
-    useImperativeHandle,
-    useRef,
-    useState,
+  forwardRef,
+  useImperativeHandle,
+  useRef,
+  useState,
 } from "react";
 import {
-    Dimensions,
-    KeyboardAvoidingView,
-    Platform,
-    StyleSheet,
-    Text,
-    View,
+  Dimensions,
+  KeyboardAvoidingView,
+  Platform,
+  StyleSheet,
+  Text,
+  View,
 } from "react-native";
 
 import CustomBottomSheet, {
-    BottomSheetRef,
+  BottomSheetRef,
 } from "@/src/components/CustomBottomSheet";
 import { lightTheme } from "@/src/utils/theme";
 import Button from "./Button";

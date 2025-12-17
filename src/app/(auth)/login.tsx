@@ -1,17 +1,17 @@
-import { MaterialCommunityIcons } from '@expo/vector-icons';
-import { Image } from 'expo-image';
-import { useRouter } from 'expo-router';
-import { useEffect, useState } from 'react';
-import { ScrollView, StyleSheet, TextInput, View } from 'react-native';
+import { MaterialCommunityIcons } from "@expo/vector-icons";
+import { Image } from "expo-image";
+import { useRouter } from "expo-router";
+import { useEffect, useState } from "react";
+import { ScrollView, StyleSheet, TextInput, View } from "react-native";
 
-import Button from '@/src/components/Button';
-import { useAuthStore } from '@/src/stores/useAuthStore';
-import { lightTheme } from '@/src/utils/theme';
-import { Toast } from 'toastify-react-native';
+import Button from "@/src/components/Button";
+import { useAuthStore } from "@/src/stores/useAuthStore";
+import { lightTheme } from "@/src/utils/theme";
+import { Toast } from "toastify-react-native";
 
 const LoginScreen = () => {
-  const [username, setUsername] = useState('');
-  const [password, setPassword] = useState('');
+  const [username, setUsername] = useState("");
+  const [password, setPassword] = useState("");
   const [hidePassword, setHidePassword] = useState(true);
 
   const router = useRouter();
@@ -20,18 +20,21 @@ const LoginScreen = () => {
 
   // Automatically navigate when logged in
   useEffect(() => {
-    if (session) router.replace('/home');
+    if (session) router.replace("/home");
   }, [session, router]);
 
   // Show toast when error changes
   useEffect(() => {
     if (error) Toast.error(error);
-
   }, [error]);
 
   return (
     <ScrollView style={{ backgroundColor: lightTheme.theme.primary }}>
-      <Image source={require('@/src/assets/logo.png')} style={styles.logo} contentFit="contain" />
+      <Image
+        source={require("@/src/assets/logo.png")}
+        style={styles.logo}
+        contentFit="contain"
+      />
 
       <View style={styles.inputWrapper}>
         <TextInput
@@ -52,7 +55,7 @@ const LoginScreen = () => {
             onChangeText={setPassword}
           />
           <MaterialCommunityIcons
-            name={hidePassword ? 'eye-off-outline' : 'eye-outline'}
+            name={hidePassword ? "eye-off-outline" : "eye-outline"}
             size={25}
             color="#dedede"
             style={styles.eyeIcon}
@@ -61,7 +64,7 @@ const LoginScreen = () => {
         </View>
 
         <Button
-          text={isLoading ? 'Logging in...' : 'Login'}
+          text={isLoading ? "Logging in..." : "Login"}
           onPress={() => signIn({ username, password })}
           width="90%"
           style={{ marginTop: 30, backgroundColor: lightTheme.theme.secondary }}
@@ -73,11 +76,31 @@ const LoginScreen = () => {
 };
 
 const styles = StyleSheet.create({
-  inputWrapper: { alignItems: 'center' },
-  logo: { width: 256, height: 114, alignSelf: 'center', marginTop: 180, marginBottom: 30 },
-  input: { width: '90%', height: 53, borderWidth: 1, borderColor: '#dedede', borderRadius: 27, paddingLeft: 20, color: 'white', marginVertical: 5 },
-  passwordWrapper: { width: '100%', alignItems: 'center', marginTop: 10, justifyContent: 'center' },
-  eyeIcon: { position: 'absolute', right: '10%' },
+  inputWrapper: { alignItems: "center" },
+  logo: {
+    width: 256,
+    height: 114,
+    alignSelf: "center",
+    marginTop: 180,
+    marginBottom: 30,
+  },
+  input: {
+    width: "90%",
+    height: 53,
+    borderWidth: 1,
+    borderColor: "#dedede",
+    borderRadius: 27,
+    paddingLeft: 20,
+    color: "white",
+    marginVertical: 5,
+  },
+  passwordWrapper: {
+    width: "100%",
+    alignItems: "center",
+    marginTop: 10,
+    justifyContent: "center",
+  },
+  eyeIcon: { position: "absolute", right: "10%" },
 });
 
 export default LoginScreen;

@@ -10,18 +10,18 @@ export enum OrderType {
 
 export interface OrderFormData {
   parcel_type: string;
-  barcode: string
+  barcode: string;
   lat?: number;
   lon?: number;
-  address?: string
-  postal_code?: string
+  address?: string;
+  postal_code?: string;
   city?: string;
   country?: string;
   service_time?: number;
   time_window_earliest: Date;
   time_window_latest: Date;
-  recipient_first_name: string
-  recipient_last_name?: string
+  recipient_first_name: string;
+  recipient_last_name?: string;
   recipient_email: string;
   recipient_phone: string;
   expected_delivery_date: Date;

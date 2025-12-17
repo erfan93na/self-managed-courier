@@ -1,5 +1,9 @@
 // app/(drawer)/routes/[routeId].tsx
-import { MissionReadSchema, MissionStatus, v2MissionCourierListMissions } from "@/openapi";
+import {
+  MissionReadSchema,
+  MissionStatus,
+  v2MissionCourierListMissions,
+} from "@/openapi";
 import { lightTheme } from "@/src/utils/theme";
 import Icon from "@expo/vector-icons/MaterialCommunityIcons";
 import { format, parseISO } from "date-fns";
@@ -11,9 +15,8 @@ import {
   RefreshControl,
   StyleSheet,
   Text,
-  View
+  View,
 } from "react-native";
-
 
 const PAGE_SIZE = 10;
 
@@ -33,7 +36,10 @@ const RouteMissionsScreen = () => {
     async (pageNum = 1) => {
       try {
         if (pageNum === 1) setLoading(true);
-        const res = await v2MissionCourierListMissions({ path: { route_id: routeId }, query: { page: pageNum, size: PAGE_SIZE } });
+        const res = await v2MissionCourierListMissions({
+          path: { route_id: routeId },
+          query: { page: pageNum, size: PAGE_SIZE },
+        });
         const data = res.data;
         if (pageNum === 1) {
           setMissions(data?.items || []);
@@ -308,8 +314,8 @@ const RouteMissionsScreen = () => {
           !loading ? (
             <>
               {numberOfMissions &&
-                numberOfMissions > 0 &&
-                page >= totalPages ? (
+              numberOfMissions > 0 &&
+              page >= totalPages ? (
                 <View style={styles.emptyContainer}>
                   <Icon
                     name="lock"
@@ -359,10 +365,10 @@ const RouteMissionsScreen = () => {
                 <Text style={styles.loadMoreText}>Loading more...</Text>
               </View>
             ) : null}
-            {(missions.length &&
-              numberOfMissions &&
-              missions.length < numberOfMissions &&
-              page >= totalPages) ? (
+            {missions.length &&
+            numberOfMissions &&
+            missions.length < numberOfMissions &&
+            page >= totalPages ? (
               <View style={styles.moreMissionsCard}>
                 <Icon
                   name="lock"

@@ -5,7 +5,7 @@ import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { lightTheme } from "../../utils/theme";
 
 export default function SplashScreen() {
-  const { bottom } = useSafeAreaInsets()
+  const { bottom } = useSafeAreaInsets();
   return (
     <View style={styles.container}>
       <StatusBar style="light" />

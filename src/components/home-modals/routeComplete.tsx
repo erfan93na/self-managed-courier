@@ -1,9 +1,18 @@
 import { courierScoreRouteEndpoint, courierSetState } from "@/openapi";
 import Button from "@/src/components/Button";
-import CustomBottomSheet, { BottomSheetRef } from "@/src/components/CustomBottomSheet";
+import CustomBottomSheet, {
+  BottomSheetRef,
+} from "@/src/components/CustomBottomSheet";
 import { MaterialCommunityIcons } from "@expo/vector-icons";
 import React, { forwardRef, useCallback, useState } from "react";
-import { Alert, Image, StyleSheet, Text, TouchableOpacity, View } from "react-native";
+import {
+  Alert,
+  Image,
+  StyleSheet,
+  Text,
+  TouchableOpacity,
+  View,
+} from "react-native";
 
 const SCORES = [1, 2, 3, 4, 5];
 const STAR_ACTIVE_COLOR = "#FFC107";
@@ -85,27 +94,34 @@ const RouteComplete = forwardRef<RouteCompleteRef, RouteCompleteProps>(
           </TouchableOpacity>
         );
       },
-      [selectedScore]
+      [selectedScore],
     );
 
     return (
-      <CustomBottomSheet ref={bottomSheetRef} containerStyle={{
-        borderTopRightRadius: 50,
-        borderTopLeftRadius: 50,
-        paddingVertical: 20,
-        overflow: "hidden",
-        backgroundColor: "white",
-      }}>
+      <CustomBottomSheet
+        ref={bottomSheetRef}
+        containerStyle={{
+          borderTopRightRadius: 50,
+          borderTopLeftRadius: 50,
+          paddingVertical: 20,
+          overflow: "hidden",
+          backgroundColor: "white",
+        }}
+      >
         <View style={styles.actionSheetSmartWrap}>
           <Image
             style={styles.actionSheetImage}
             source={require("@/src/assets/next-delivery.png")}
           />
-          <Text style={styles.text}>Please rate this route before finishing it.</Text>
+          <Text style={styles.text}>
+            Please rate this route before finishing it.
+          </Text>
           <View style={componentStyles.scoresWrapper}>
             {SCORES.map(renderScoreOption)}
           </View>
-          <Text style={styles.text}>Your feedback helps us improve future routes.</Text>
+          <Text style={styles.text}>
+            Your feedback helps us improve future routes.
+          </Text>
           <Button
             onPress={onCompleteRoute}
             width="80%"
@@ -114,7 +130,7 @@ const RouteComplete = forwardRef<RouteCompleteRef, RouteCompleteProps>(
         </View>
       </CustomBottomSheet>
     );
-  }
+  },
 );
 
 export default RouteComplete;

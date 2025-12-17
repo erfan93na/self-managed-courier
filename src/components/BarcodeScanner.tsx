@@ -1,15 +1,11 @@
-import Icon from '@expo/vector-icons/MaterialCommunityIcons';
-import {
-  CameraType,
-  CameraView,
-  useCameraPermissions
-} from 'expo-camera';
+import Icon from "@expo/vector-icons/MaterialCommunityIcons";
+import { CameraType, CameraView, useCameraPermissions } from "expo-camera";
 import React, {
   forwardRef,
   useImperativeHandle,
   useRef,
-  useState
-} from 'react';
+  useState,
+} from "react";
 import {
   Dimensions,
   KeyboardAvoidingView,
@@ -21,13 +17,13 @@ import {
   Text,
   TextInput,
   TouchableOpacity,
-  View
-} from 'react-native';
+  View,
+} from "react-native";
 
-import { lightTheme } from '@/src/utils/theme';
+import { lightTheme } from "@/src/utils/theme";
 import BarcodeScanning from "@react-native-ml-kit/barcode-scanning";
-import Button from './Button';
-import CustomBottomSheet, { BottomSheetRef } from './CustomBottomSheet';
+import Button from "./Button";
+import CustomBottomSheet, { BottomSheetRef } from "./CustomBottomSheet";
 
 export interface BarcodeScannerRef {
   open: () => void;
@@ -50,20 +46,19 @@ const BarcodeScanner = forwardRef<BarcodeScannerRef, BarcodeScannerProps>(
       onBarcodeScanned,
       onSuccess,
       statusText,
-      scanButtonText = 'Scan Parcel',
-      manualTitle = 'Enter Barcode Manually',
-      submitButtonText = 'Submit Barcode',
+      scanButtonText = "Scan Parcel",
+      manualTitle = "Enter Barcode Manually",
+      submitButtonText = "Submit Barcode",
     },
-    ref
+    ref,
   ) {
     const [permission, requestPermission] = useCameraPermissions();
-    const [manualBarcode, setManualBarcode] = useState('');
-    const [facing] = useState<CameraType>('back');
+    const [manualBarcode, setManualBarcode] = useState("");
+    const [facing] = useState<CameraType>("back");
     const [showManualModal, setShowManualModal] = useState(false);
     const [isSheetOpen, setIsSheetOpen] = useState(false);
 
     const bottomSheetRef = useRef<BottomSheetRef>(null);
-
 
     // public API
     useImperativeHandle(ref, () => ({
@@ -77,12 +72,12 @@ const BarcodeScanner = forwardRef<BarcodeScannerRef, BarcodeScannerProps>(
     const captureAndScan = async () => {
       if (!cameraRef.current) return;
 
-
       try {
         const photo = await cameraRef.current.takePictureAsync({
           quality: 0.5,
           base64: false,
-          skipProcessing: true, shutterSound: false
+          skipProcessing: true,
+          shutterSound: false,
         });
 
         const barcodes = await BarcodeScanning.scan(photo.uri);
@@ -96,7 +91,6 @@ const BarcodeScanner = forwardRef<BarcodeScannerRef, BarcodeScannerProps>(
       }
     };
 
-
     const handleManualSubmit = async () => {
       const code = manualBarcode.trim();
       if (!code) return;
@@ -104,7 +98,7 @@ const BarcodeScanner = forwardRef<BarcodeScannerRef, BarcodeScannerProps>(
       try {
         await onBarcodeScanned(code);
         onSuccess?.(code);
-        setManualBarcode('');
+        setManualBarcode("");
         setShowManualModal(false);
       } catch (err) {
         console.error(err);
@@ -118,8 +112,12 @@ const BarcodeScanner = forwardRef<BarcodeScannerRef, BarcodeScannerProps>(
     // PERMISSION NOT GRANTED → must appear INSIDE the bottom sheet
     if (!permission.granted) {
       return (
-        <CustomBottomSheet ref={bottomSheetRef} onOpen={() => setIsSheetOpen(true)}
-          onClose={() => setIsSheetOpen(false)} containerStyle={styles.sheetContainer}>
+        <CustomBottomSheet
+          ref={bottomSheetRef}
+          onOpen={() => setIsSheetOpen(true)}
+          onClose={() => setIsSheetOpen(false)}
+          containerStyle={styles.sheetContainer}
+        >
           <View style={styles.permissionContainer}>
             <Text style={styles.message}>We need your camera permission</Text>
             <Button text="Grant Permission" onPress={requestPermission} />
@@ -129,14 +127,17 @@ const BarcodeScanner = forwardRef<BarcodeScannerRef, BarcodeScannerProps>(
     }
     return (
       <>
-        <CustomBottomSheet ref={bottomSheetRef} onOpen={() => setIsSheetOpen(true)}
-          onClose={() => setIsSheetOpen(false)} containerStyle={[styles.sheetContainer, styles.sheetContainerGranted]}>
+        <CustomBottomSheet
+          ref={bottomSheetRef}
+          onOpen={() => setIsSheetOpen(true)}
+          onClose={() => setIsSheetOpen(false)}
+          containerStyle={[styles.sheetContainer, styles.sheetContainerGranted]}
+        >
           <KeyboardAvoidingView
-            behavior={Platform.OS === 'ios' ? 'padding' : 'height'}
+            behavior={Platform.OS === "ios" ? "padding" : "height"}
             style={[styles.sheetContent]}
           >
             <View style={styles.sheetContentHeader}>
-
               {/* Status */}
               {statusText && (
                 <View style={styles.statusWrapper}>
@@ -145,16 +146,19 @@ const BarcodeScanner = forwardRef<BarcodeScannerRef, BarcodeScannerProps>(
               )}
               <View style={styles.sheetContentHeaderRow}>
                 <View style={styles.scanButtonWrapper}>
-                  <Button text={scanButtonText} onPress={captureAndScan} width="100%" />
-
-
-
-                </View><TouchableOpacity
+                  <Button
+                    text={scanButtonText}
+                    onPress={captureAndScan}
+                    width="100%"
+                  />
+                </View>
+                <TouchableOpacity
                   style={styles.manualButton}
                   onPress={() => setShowManualModal(true)}
                 >
                   <Icon name="keyboard" size={24} color="white" />
-                </TouchableOpacity></View>
+                </TouchableOpacity>
+              </View>
             </View>
 
             {/* CAMERA */}
@@ -173,8 +177,6 @@ const BarcodeScanner = forwardRef<BarcodeScannerRef, BarcodeScannerProps>(
                 </>
               )}
             </View>
-
-
           </KeyboardAvoidingView>
         </CustomBottomSheet>
 
@@ -186,7 +188,7 @@ const BarcodeScanner = forwardRef<BarcodeScannerRef, BarcodeScannerProps>(
           onRequestClose={() => setShowManualModal(false)}
         >
           <KeyboardAvoidingView
-            behavior={Platform.OS === 'ios' ? 'padding' : 'height'}
+            behavior={Platform.OS === "ios" ? "padding" : "height"}
             style={styles.manualModalOuter}
           >
             <View style={styles.manualModalInner}>
@@ -209,97 +211,119 @@ const BarcodeScanner = forwardRef<BarcodeScannerRef, BarcodeScannerProps>(
                   onSubmitEditing={handleManualSubmit}
                 />
 
-                <Button text={submitButtonText} onPress={handleManualSubmit} width="100%" />
+                <Button
+                  text={submitButtonText}
+                  onPress={handleManualSubmit}
+                  width="100%"
+                />
               </ScrollView>
             </View>
           </KeyboardAvoidingView>
         </Modal>
       </>
     );
-  }
+  },
 );
 
 export default BarcodeScanner;
-const windowWidth = Dimensions.get("window").width
-const cameraNativeHeight = windowWidth * 4 / 3
-const cameraViewHeight = Dimensions.get("window").height * .5
-const paddingTop = cameraNativeHeight - cameraViewHeight
-const sheetHeight = cameraViewHeight + paddingTop
+const windowWidth = Dimensions.get("window").width;
+const cameraNativeHeight = (windowWidth * 4) / 3;
+const cameraViewHeight = Dimensions.get("window").height * 0.5;
+const paddingTop = cameraNativeHeight - cameraViewHeight;
+const sheetHeight = cameraViewHeight + paddingTop;
 const styles = StyleSheet.create({
   sheetContainer: {
     backgroundColor: "white",
     borderTopLeftRadius: 40,
     borderTopRightRadius: 40,
-    overflow: 'hidden',
+    overflow: "hidden",
   },
   sheetContainerGranted: {
-    height: sheetHeight
+    height: sheetHeight,
   },
   sheetContent: {
-    overflow: 'hidden',
+    overflow: "hidden",
     flex: 1,
   },
-  sheetContentHeader: { paddingVertical: 10, paddingHorizontal: 20, height: paddingTop, position: 'absolute', width: "100%", top: 0, justifyContent: "center" },
-  /* PERMISSION VIEW */
-  sheetContentHeaderRow: { flexDirection: "row", gap: 15, alignItems: "center" },
-  permissionContainer: {
-    alignItems: 'center', padding: 20,
-
+  sheetContentHeader: {
+    paddingVertical: 10,
+    paddingHorizontal: 20,
+    height: paddingTop,
+    position: "absolute",
+    width: "100%",
+    top: 0,
+    justifyContent: "center",
   },
-  message: { textAlign: 'center', marginBottom: 10 },
+  /* PERMISSION VIEW */
+  sheetContentHeaderRow: {
+    flexDirection: "row",
+    gap: 15,
+    alignItems: "center",
+  },
+  permissionContainer: {
+    alignItems: "center",
+    padding: 20,
+  },
+  message: { textAlign: "center", marginBottom: 10 },
 
   /* Camera */
   cameraContainer: {
-    overflow: 'hidden',
+    overflow: "hidden",
     height: cameraViewHeight,
-    position: "absolute", bottom: 0, left: 0, right: 0, top: paddingTop
+    position: "absolute",
+    bottom: 0,
+    left: 0,
+    right: 0,
+    top: paddingTop,
   },
   camera: {
     flex: 1,
   },
 
   scanButtonWrapper: {
-    alignItems: 'center', flex: 1
+    alignItems: "center",
+    flex: 1,
   },
   scanButton: {
     paddingVertical: 10,
     paddingHorizontal: 16,
     borderRadius: 10,
-    width: "70%", backgroundColor: lightTheme.theme.primary
-
+    width: "70%",
+    backgroundColor: lightTheme.theme.primary,
   },
   scanButtonText: {
-    color: 'white',
-    fontWeight: 'bold', textAlign: "center",
+    color: "white",
+    fontWeight: "bold",
+    textAlign: "center",
   },
 
   /* Manual Input Button */
   manualButton: {
     width: 44,
     height: 44,
-    backgroundColor: 'rgba(0,0,0,0.7)',
+    backgroundColor: "rgba(0,0,0,0.7)",
     padding: 10,
     borderRadius: 20,
   },
 
-  statusWrapper: { width: '100%', alignItems: 'center' },
-  statusText: { color: 'black', paddingVertical: 8, fontWeight: 'bold' },
+  statusWrapper: { width: "100%", alignItems: "center" },
+  statusText: { color: "black", paddingVertical: 8, fontWeight: "bold" },
 
   /* Manual Modal */
   manualModalOuter: {
     flex: 1,
-    backgroundColor: 'rgba(0,0,0,0.5)',
-    justifyContent: 'center',
+    backgroundColor: "rgba(0,0,0,0.5)",
+    justifyContent: "center",
     paddingHorizontal: 20,
   },
   manualModalInner: {
-    backgroundColor: lightTheme.theme.screen || '#f5f5f5',
+    backgroundColor: lightTheme.theme.screen || "#f5f5f5",
     borderRadius: 20,
     padding: 20,
-    width: '100%',
+    width: "100%",
   },
   modalCloseButton: {
-    position: 'absolute',
+    position: "absolute",
     top: 10,
     right: 10,
     padding: 8,
@@ -308,19 +332,20 @@ const styles = StyleSheet.create({
 
   manualTitle: {
     fontSize: 18,
-    fontWeight: '600',
-    textAlign: 'center',
+    fontWeight: "600",
+    textAlign: "center",
     marginBottom: 15,
   },
 
   input: {
     borderWidth: 1,
-    borderColor: lightTheme.theme.border || '#ccc',
+    borderColor: lightTheme.theme.border || "#ccc",
     padding: 14,
     borderRadius: 10,
-    backgroundColor: 'white',
+    backgroundColor: "white",
     marginBottom: 15,
-  }, guideBox: {
+  },
+  guideBox: {
     position: "absolute",
     top: "25%",
     left: "5%",

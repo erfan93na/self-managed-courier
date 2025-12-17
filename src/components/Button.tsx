@@ -1,5 +1,5 @@
-import { lightTheme } from '@/src/utils/theme';
-import React from 'react';
+import { lightTheme } from "@/src/utils/theme";
+import React from "react";
 import {
   DimensionValue,
   StyleSheet,
@@ -8,7 +8,7 @@ import {
   TouchableOpacity,
   TouchableOpacityProps,
   ViewStyle,
-} from 'react-native';
+} from "react-native";
 
 interface ButtonProps extends TouchableOpacityProps {
   text: string;
@@ -19,7 +19,7 @@ interface ButtonProps extends TouchableOpacityProps {
 
 const Button: React.FC<ButtonProps> = ({
   text,
-  width = '100%',
+  width = "100%",
   style,
   textStyle,
   disabled,
@@ -32,10 +32,7 @@ const Button: React.FC<ButtonProps> = ({
     style,
   ];
 
-  const textStyles = [
-    styles.buttonText,
-    textStyle,
-  ];
+  const textStyles = [styles.buttonText, textStyle];
 
   return (
     <TouchableOpacity
@@ -54,19 +51,18 @@ const styles = StyleSheet.create({
     backgroundColor: lightTheme.theme.primary,
     height: 50,
     borderRadius: 27,
-    justifyContent: 'center',
-    alignItems: 'center',
-    alignSelf: 'center',
+    justifyContent: "center",
+    alignItems: "center",
+    alignSelf: "center",
   },
   buttonWrapperDisabled: {
     opacity: 0.7,
   },
   buttonText: {
-    color: 'white',
-    fontWeight: 'bold',
-    textAlign: 'center',
+    color: "white",
+    fontWeight: "bold",
+    textAlign: "center",
   },
- 
 });
 
 export default Button;

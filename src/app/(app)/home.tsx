@@ -1,42 +1,60 @@
-import Mapbox, { Logger } from '@rnmapbox/maps';
-import { StatusBar } from 'expo-status-bar';
-import React, { useEffect, useRef, useState } from 'react';
+import Mapbox, { Logger } from "@rnmapbox/maps";
+import { StatusBar } from "expo-status-bar";
+import React, { useEffect, useRef, useState } from "react";
+import { Linking, StyleSheet, Text, useColorScheme, View } from "react-native";
+
+import { useCourierStore } from "@/src/stores/useCourierStore";
+
+import HeaderTab from "@/src/components/HeaderTab";
+import DirectionToHub, {
+  DirectionToHubRef,
+} from "@/src/components/home-modals/directionToHub";
+import ScanLoadingParcel, {
+  ScanLoadingParcelRef,
+} from "@/src/components/home-modals/scanLoadingParcel";
+import StartLoading, {
+  StartLoadingRef,
+} from "@/src/components/home-modals/startLoading";
+import StartRoute, {
+  StartRouteRef,
+} from "@/src/components/home-modals/startRoute";
+
 import {
-  Linking,
-  StyleSheet,
-  Text,
-  useColorScheme,
-  View
-} from 'react-native';
-
-import { useCourierStore } from '@/src/stores/useCourierStore';
-
-import HeaderTab from '@/src/components/HeaderTab';
-import DirectionToHub, { DirectionToHubRef } from "@/src/components/home-modals/directionToHub";
-import ScanLoadingParcel, { ScanLoadingParcelRef } from '@/src/components/home-modals/scanLoadingParcel';
-import StartLoading, { StartLoadingRef } from '@/src/components/home-modals/startLoading';
-import StartRoute, { StartRouteRef } from '@/src/components/home-modals/startRoute';
-
-import { courierGetOrderDetails, courierGetRoutesEndpoint, CourierRoutesOutput, courierSendGpsData, OrdersOutput } from '@/openapi';
-import ArrivedAtDelivery, { ArrivedAtDeliveryRef } from '@/src/components/home-modals/arrivedAtDelivery';
-import DeliveryStatus, { DeliveryStatusRef } from '@/src/components/home-modals/deliveryStatus';
-import NextDelivery, { NextDeliveryRef } from '@/src/components/home-modals/nextDelivery';
-import RouteComplete, { RouteCompleteRef } from '@/src/components/home-modals/routeComplete';
-import ScanParcel, { ScanParcelRef } from '@/src/components/home-modals/scanParcel';
-import LoadingBar from '@/src/components/LoadingBar/LoadingBar';
-import { LoadingOverlay } from '@/src/components/LoadingOverlay';
-import UnifiedMap from '@/src/components/UnifiedMap/UnifiedMap';
-import { MapboxAccessToken } from '@/src/config';
-import { useLocation } from '@/src/hooks/useLocation';
-import { lightTheme } from '@/src/utils/theme';
-import { useNavigation } from 'expo-router';
+  courierGetOrderDetails,
+  courierGetRoutesEndpoint,
+  CourierRoutesOutput,
+  courierSendGpsData,
+  OrdersOutput,
+} from "@/openapi";
+import ArrivedAtDelivery, {
+  ArrivedAtDeliveryRef,
+} from "@/src/components/home-modals/arrivedAtDelivery";
+import DeliveryStatus, {
+  DeliveryStatusRef,
+} from "@/src/components/home-modals/deliveryStatus";
+import NextDelivery, {
+  NextDeliveryRef,
+} from "@/src/components/home-modals/nextDelivery";
+import RouteComplete, {
+  RouteCompleteRef,
+} from "@/src/components/home-modals/routeComplete";
+import ScanParcel, {
+  ScanParcelRef,
+} from "@/src/components/home-modals/scanParcel";
+import LoadingBar from "@/src/components/LoadingBar/LoadingBar";
+import { LoadingOverlay } from "@/src/components/LoadingOverlay";
+import UnifiedMap from "@/src/components/UnifiedMap/UnifiedMap";
+import { MapboxAccessToken } from "@/src/config";
+import { useLocation } from "@/src/hooks/useLocation";
+import { lightTheme } from "@/src/utils/theme";
+import { useNavigation } from "expo-router";
 
 Mapbox.setAccessToken(MapboxAccessToken);
 
 const HomeScreen = () => {
-  const isDarkMode = useColorScheme() === 'dark';
+  const isDarkMode = useColorScheme() === "dark";
   const [routeData, setRouteData] = useState<CourierRoutesOutput>();
-  const [route, setRoute] = useState(false)
+  const [route, setRoute] = useState(false);
   const [nextRoute, setNextRoute] = useState(false);
   const [routeList, setRouteList] = useState();
   const [coordinatesToHub, setCoordinatesToHub] = useState([]);
@@ -55,7 +73,7 @@ const HomeScreen = () => {
   const routeStartedRef = useRef(false);
   const fetchRouteTimeoutRef = useRef(null);
   const fetchRouteErrorTimeoutRef = useRef(null);
-  const { info: userDetails, settings } = useCourierStore()
+  const { info: userDetails, settings } = useCourierStore();
   // Search route
   // Scheduled
   // StartLoading
@@ -91,13 +109,13 @@ const HomeScreen = () => {
   };
 
   // edit mapbox logging messages
-  Logger.setLogCallback(log => {
+  Logger.setLogCallback((log) => {
     const { message } = log;
 
     // expected warnings - see https://github.com/mapbox/mapbox-gl-native/issues/15341#issuecomment-522889062
     if (
-      message.match('Request failed due to a permanent error: Canceled') ||
-      message.match('Request failed due to a permanent error: Socket Closed')
+      message.match("Request failed due to a permanent error: Canceled") ||
+      message.match("Request failed due to a permanent error: Socket Closed")
     ) {
       return true;
     }
@@ -106,86 +124,69 @@ const HomeScreen = () => {
 
   const onToggleArrivedAtHub = (visible = true) => {
     if (visible) {
-      setState('StartLoading');
+      setState("StartLoading");
       actionSheetStartLoadingRef.current?.open();
-
-    }
-    else {
+    } else {
       actionSheetStartLoadingRef.current?.close();
-
     }
   };
 
   const onToggleStartParcelLoading = (visible = true) => {
     if (visible) {
-      setState('StartLoadingParcel');
+      setState("StartLoadingParcel");
       actionSheetStartParcelLoadingRef.current?.open();
-
-    }
-    else {
+    } else {
       actionSheetStartParcelLoadingRef.current?.close();
-
     }
   };
   const onToggleRouteComplete = (visible = true) => {
     if (visible) {
-      actionSheetRouteComplete.current?.open()
-    }
-    else {
-      actionSheetRouteComplete.current?.close()
+      actionSheetRouteComplete.current?.open();
+    } else {
+      actionSheetRouteComplete.current?.close();
     }
   };
   const onToggleNextDelivery = (visible = true) => {
     if (visible) {
-      actionSheetNextDeliveryRef.current?.open()
-    }
-    else {
-      actionSheetNextDeliveryRef.current.close()
+      actionSheetNextDeliveryRef.current?.open();
+    } else {
+      actionSheetNextDeliveryRef.current.close();
     }
   };
   const onToggleDeliveredUndelivered = (visible = true) => {
     if (visible) {
-      actionSheetDeliveredUndeliveredRef.current?.open()
-    }
-    else {
-      actionSheetDeliveredUndeliveredRef.current?.close()
+      actionSheetDeliveredUndeliveredRef.current?.open();
+    } else {
+      actionSheetDeliveredUndeliveredRef.current?.close();
     }
   };
   const onToggleBarcodeReader = (visible = true) => {
     if (visible) {
-      actionSheetBarcodeReaderRef.current?.open()
-    }
-    else {
-      actionSheetBarcodeReaderRef.current?.close()
+      actionSheetBarcodeReaderRef.current?.open();
+    } else {
+      actionSheetBarcodeReaderRef.current?.close();
     }
   };
   const onToggleRouteAssigned = (visible = true) => {
     if (visible) {
-      setState('Scheduled');
+      setState("Scheduled");
 
-      actionSheetDirectionRef.current?.open()
-    }
-    else actionSheetDirectionRef.current?.close()
-
+      actionSheetDirectionRef.current?.open();
+    } else actionSheetDirectionRef.current?.close();
   };
   const onToggleDelivery = (visible = true) => {
-    if (visible)
-      actionSheetStartDeliveryRef.current?.open();
+    if (visible) actionSheetStartDeliveryRef.current?.open();
     else {
       actionSheetStartDeliveryRef.current?.close();
-
     }
   };
   const onToggleStartRoute = (visible = true) => {
     if (visible) {
-      actionSheetStartRouteRef.current?.open()
-
-    } else actionSheetStartRouteRef.current?.close()
-
+      actionSheetStartRouteRef.current?.open();
+    } else actionSheetStartRouteRef.current?.close();
   };
 
   useEffect(() => {
-
     animationRef.current?.play();
     fetchRoute();
 
@@ -206,13 +207,16 @@ const HomeScreen = () => {
     return () => clearInterval(interval);
   }, [userCoordinates, routeData]);
 
-
   useEffect(() => {
-    console.log(routeData)
+    console.log(routeData);
 
     if (routeData?.hub) {
       const newHubLocation = [routeData.hub.lon, routeData.hub.lat];
-      if (!hubLocation || hubLocation[0] !== newHubLocation[0] || hubLocation[1] !== newHubLocation[1]) {
+      if (
+        !hubLocation ||
+        hubLocation[0] !== newHubLocation[0] ||
+        hubLocation[1] !== newHubLocation[1]
+      ) {
         setHubLocation(newHubLocation);
       }
       // Only update state if it's different from current state to avoid unnecessary re-renders
@@ -221,7 +225,7 @@ const HomeScreen = () => {
       }
       setCoordinatesToDel(routeData.markers);
     } else {
-      setState('Search route');
+      setState("Search route");
       routeStartedRef.current = false;
       // Clear any existing timeout before setting a new one
       if (fetchRouteTimeoutRef.current) {
@@ -229,7 +233,7 @@ const HomeScreen = () => {
       }
       // Store timeout reference so it can be cleared
       fetchRouteTimeoutRef.current = setTimeout(() => {
-        console.log('fetched effect!');
+        console.log("fetched effect!");
         fetchRouteTimeoutRef.current = null;
         fetchRoute();
       }, 10000);
@@ -245,90 +249,91 @@ const HomeScreen = () => {
   }, [routeData]);
 
   useEffect(() => {
-    console.log(userCoordinates, hubLocation)
+    console.log(userCoordinates, hubLocation);
     if (userCoordinates && hubLocation) {
       setCoordinatesToHub([userCoordinates, [...hubLocation]]);
-      console.log('NNN', coordinatesToHub);
+      console.log("NNN", coordinatesToHub);
       switch (state) {
-        case 'Scheduled':
-          onToggleRouteAssigned(true)
+        case "Scheduled":
+          onToggleRouteAssigned(true);
           routeStartedRef.current = false;
-          break
-        case 'ArrivedAtHub':
-          onToggleArrivedAtHub(true)
+          break;
+        case "ArrivedAtHub":
+          onToggleArrivedAtHub(true);
           routeStartedRef.current = false;
-          break
-        case 'StartLoading':
+          break;
+        case "StartLoading":
           if (routeData.remaining_parcel_to_load == 0) {
             onToggleStartRoute(true);
-          } else if (routeData.remaining_parcel_to_load == routeData.number_of_missions) {
-            onToggleArrivedAtHub(true)
+          } else if (
+            routeData.remaining_parcel_to_load == routeData.number_of_missions
+          ) {
+            onToggleArrivedAtHub(true);
           } else {
-            onToggleStartParcelLoading(true)
+            onToggleStartParcelLoading(true);
           }
           routeStartedRef.current = false;
-          break
-        case 'Ongoing':
+          break;
+        case "Ongoing":
           // Only show StartRoute modal if route hasn't been started yet
           if (!routeStartedRef.current && !routeList) {
-            onToggleStartRoute(true)
+            onToggleStartRoute(true);
           }
-          break
-        case 'Done':
-          onToggleStartRoute(false)
+          break;
+        case "Done":
+          onToggleStartRoute(false);
           routeStartedRef.current = false;
-          break
+          break;
       }
     }
   }, [userCoordinates, hubLocation, state]);
-
-
 
   const fetchRoute = async () => {
     // Clear any pending timeouts when manually fetching
     clearRouteFetchTimeouts();
 
-    console.log('Fetching route');
-    setState('Search route');
+    console.log("Fetching route");
+    setState("Search route");
     try {
       //   const res = await getDriverRoutes();
       const res = await courierGetRoutesEndpoint();
-      console.log('RRRRR', res);
+      console.log("RRRRR", res);
       if (res.status === 200) {
         setRouteData(res.data ?? null);
         if (res.data?.hub) {
           setState(null);
-          console.log('-----------------------------------------------', res.data)
+          console.log(
+            "-----------------------------------------------",
+            res.data,
+          );
           setMarkerOrderIds(res.data.marker_order_ids);
         }
       }
     } catch (e) {
       // Store timeout reference so it can be cleared
       fetchRouteErrorTimeoutRef.current = setTimeout(() => {
-        console.log('fetched error');
+        console.log("fetched error");
         fetchRouteErrorTimeoutRef.current = null;
         fetchRoute();
       }, 30000);
-      console.log('fetchRouteError:', e);
+      console.log("fetchRouteError:", e);
     }
   };
 
-  const fetchOrderDetails = async id => {
-    console.log('Fetching Order', id);
+  const fetchOrderDetails = async (id) => {
+    console.log("Fetching Order", id);
     try {
       const res = await courierGetOrderDetails({ query: { order_id: id } });
       if (res.status === 200) {
-        console.log('fetchOrderDetailsLog', res.data);
+        console.log("fetchOrderDetailsLog", res.data);
         setOrderDetails(res.data);
       }
     } catch (e) {
-      console.log('fetchRouteError:', e);
+      console.log("fetchRouteError:", e);
     }
   };
 
   const sendGpsData = async (lat, long) => {
-
-
     const gps_data = {
       location: {
         latitude: lat,
@@ -339,28 +344,25 @@ const HomeScreen = () => {
       gps_data.route_id = routeData.route_id;
     }
 
-
     try {
       courierSendGpsData({ body: gps_data });
-
     } catch (e) {
-      console.log('fetchRouteError:', e);
+      console.log("fetchRouteError:", e);
     }
   };
 
   useEffect(() => {
     if (settings?.data?.gps_send_interval_seconds) {
-      console.log(settings?.data?.gps_send_interval_seconds)
+      console.log(settings?.data?.gps_send_interval_seconds);
       setGpsSendInterval(settings.data.gps_send_interval_seconds);
     }
-
   }, [settings]);
 
   const nextDelivery = async () => {
-    console.log('nextDelivery');
+    console.log("nextDelivery");
     setRoute(false);
     if (markerOrderIds.length > 1) {
-      console.log('DDDDDDDDDD', route);
+      console.log("DDDDDDDDDD", route);
       await fetchOrderDetails(markerOrderIds[1]);
       await fetchRoute();
       onToggleNextDelivery(false);
@@ -368,26 +370,25 @@ const HomeScreen = () => {
       onToggleRouteAssigned(false);
       setRouteList(true);
       setNextRoute(coordinatesToDel);
-      setState('Next delivery');
+      setState("Next delivery");
     } else {
       await fetchRoute();
       onToggleNextDelivery(false);
       // onToggleRouteAssigned(true);
-      setOrderDetails('');
+      setOrderDetails("");
     }
   };
 
-  const selectMarker = coord => {
-    console.log('SelectedMarker', coord);
+  const selectMarker = (coord) => {
+    console.log("SelectedMarker", coord);
     const url = `geo:${coord[1]},${coord[0]}`;
     Linking.openURL(url);
   };
-  const navigation = useNavigation()
+  const navigation = useNavigation();
   return (
     <View style={{ flex: 1 }}>
       <StatusBar
-        style={isDarkMode ? 'dark' : 'dark'}
-
+        style={isDarkMode ? "dark" : "dark"}
         backgroundColor="transparent"
       />
       {/* <Pressable style={{position:'absolute',top:250,right:60,zIndex:10000}}   onPress={()=>{
@@ -403,7 +404,7 @@ const HomeScreen = () => {
 
       }}><Text>hi</Text></Pressable>
       */}
-      {!routeData?.hub && state === 'Search route' && (
+      {!routeData?.hub && state === "Search route" && (
         <LoadingBar onRefresh={fetchRoute} />
       )}
 
@@ -414,23 +415,29 @@ const HomeScreen = () => {
         onPress={navigation.openDrawer}
       />
 
-      {granted === false
-        ? <View style={styles.noGrantedView}> <Text style={{ textAlign: 'center', marginTop: 20, color: 'white' }}>
-          Location permission denied. Please enable location services to use the map.
-        </Text></View>
-        : userCoordinates
-          ? <UnifiedMap
-            userCoordinates={userCoordinates}
-            hubLocation={hubLocation}
-            coordinatesToHub={coordinatesToHub}
-            route={route}
-            nextRoute={nextRoute}
-            routeList={routeList}
-            coordinatesToDel={coordinatesToDel}
-            zoomLevel={zoomLevel}
-            onSelectMarker={selectMarker}
-          />
-          : <LoadingOverlay />}
+      {granted === false ? (
+        <View style={styles.noGrantedView}>
+          {" "}
+          <Text style={{ textAlign: "center", marginTop: 20, color: "white" }}>
+            Location permission denied. Please enable location services to use
+            the map.
+          </Text>
+        </View>
+      ) : userCoordinates ? (
+        <UnifiedMap
+          userCoordinates={userCoordinates}
+          hubLocation={hubLocation}
+          coordinatesToHub={coordinatesToHub}
+          route={route}
+          nextRoute={nextRoute}
+          routeList={routeList}
+          coordinatesToDel={coordinatesToDel}
+          zoomLevel={zoomLevel}
+          onSelectMarker={selectMarker}
+        />
+      ) : (
+        <LoadingOverlay />
+      )}
 
       <DirectionToHub
         ref={actionSheetDirectionRef}
@@ -511,9 +518,9 @@ const HomeScreen = () => {
         onPress={() => {
           onToggleDeliveredUndelivered(false);
           if (markerOrderIds.length > 1) {
-            onToggleNextDelivery(true)
+            onToggleNextDelivery(true);
           } else {
-            onToggleRouteComplete(true)
+            onToggleRouteComplete(true);
           }
         }}
       />
@@ -534,11 +541,10 @@ const HomeScreen = () => {
         styles={styles}
         routeData={routeData}
         onPress={() => {
-          onToggleRouteComplete(false)
-          setRoute(false)
+          onToggleRouteComplete(false);
+          setRoute(false);
         }}
       />
-
     </View>
   );
 };
@@ -547,12 +553,12 @@ export default HomeScreen;
 
 const styles = StyleSheet.create({
   text: {
-    width: '90%',
-    justifyContent: 'center',
-    alignSelf: 'center',
+    width: "90%",
+    justifyContent: "center",
+    alignSelf: "center",
     marginTop: 15,
-    color: 'black',
-    textAlign: 'center',
+    color: "black",
+    textAlign: "center",
     marginBottom: 20,
   },
   actionSheet: {
@@ -564,10 +570,10 @@ const styles = StyleSheet.create({
     borderTopRightRadius: 50,
     borderTopLeftRadius: 50,
     paddingVertical: 20,
-    overflow: 'hidden',
+    overflow: "hidden",
   },
   actionSheetSmartWrap: {
-    alignItems: 'center',
+    alignItems: "center",
     marginTop: 20,
   },
   hubActionSheet: {
@@ -578,36 +584,36 @@ const styles = StyleSheet.create({
     height: 320,
   },
   actionSheetHeader: {
-    justifyContent: 'space-between',
-    alignSelf: 'center',
-    width: '80%',
+    justifyContent: "space-between",
+    alignSelf: "center",
+    width: "80%",
     top: 17,
-    flexDirection: 'row',
-    alignItems: 'center',
+    flexDirection: "row",
+    alignItems: "center",
   },
   actionSheetHeaderTitle: {
-    color: 'white',
-    fontWeight: 'bold',
+    color: "white",
+    fontWeight: "bold",
     fontSize: 17,
     width: 195,
-    overflow: 'hidden'
+    overflow: "hidden",
   },
   actionSheetHeaderButton: {
     backgroundColor: lightTheme.theme.primary,
     width: 50,
     height: 50,
     borderRadius: 25,
-    justifyContent: 'center',
-    alignItems: 'center',
+    justifyContent: "center",
+    alignItems: "center",
   },
   actionSheetWrap: {
-    backgroundColor: 'white',
+    backgroundColor: "white",
     borderRadius: 50,
-    width: '100%',
+    width: "100%",
     height: 700,
     top: 35,
-    alignItems: 'center',
-    alignSelf: 'center',
+    alignItems: "center",
+    alignSelf: "center",
     paddingVertical: 20,
   },
   actionSheetImage: {
@@ -619,8 +625,8 @@ const styles = StyleSheet.create({
     padding: 70,
     zIndex: 10000,
     ...StyleSheet.absoluteFillObject,
-    justifyContent: 'center',
-    alignItems: 'center',
-    backgroundColor: 'rgba(0,0,0,0.5)',
-  }
+    justifyContent: "center",
+    alignItems: "center",
+    backgroundColor: "rgba(0,0,0,0.5)",
+  },
 });

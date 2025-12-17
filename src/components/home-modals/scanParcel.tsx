@@ -1,10 +1,8 @@
 import { courierScanParcelDelivery } from "@/openapi";
-import BarcodeScanner, { BarcodeScannerRef } from "@/src/components/BarcodeScanner";
-import React, {
-  forwardRef,
-  useImperativeHandle,
-  useRef,
-} from "react";
+import BarcodeScanner, {
+  BarcodeScannerRef,
+} from "@/src/components/BarcodeScanner";
+import React, { forwardRef, useImperativeHandle, useRef } from "react";
 
 interface ScanParcelProps {
   onPress: () => void;
@@ -25,7 +23,9 @@ const ScanParcel = forwardRef<ScanParcelRef, ScanParcelProps>(
     const handleBarcodeScanned = async (barcode: string) => {
       if (!routeData?.route_id) return;
       try {
-        await courierScanParcelDelivery({ body: { route_id: +routeData?.route_id, barcode } });
+        await courierScanParcelDelivery({
+          body: { route_id: +routeData?.route_id, barcode },
+        });
         onPress();
       } catch (e) {
         console.log("sendParcelCodeError:", e);
@@ -46,7 +46,7 @@ const ScanParcel = forwardRef<ScanParcelRef, ScanParcelProps>(
         onBarcodeScanned={handleBarcodeScanned}
       />
     );
-  }
+  },
 );
 
 export default ScanParcel;

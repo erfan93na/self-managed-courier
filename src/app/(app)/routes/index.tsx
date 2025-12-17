@@ -1,5 +1,9 @@
 // app/(drawer)/routes.tsx
-import { RouteReadSchema, RouteStates, v2RouteCourierListRoutes } from "@/openapi";
+import {
+  RouteReadSchema,
+  RouteStates,
+  v2RouteCourierListRoutes,
+} from "@/openapi";
 import { lightTheme } from "@/src/utils/theme";
 import Icon from "@expo/vector-icons/MaterialCommunityIcons";
 import { DrawerToggleButton } from "@react-navigation/drawer";
@@ -18,8 +22,6 @@ import {
 } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 
-
-
 const PAGE_SIZE = 10;
 
 const RoutesScreen = () => {
@@ -31,11 +33,13 @@ const RoutesScreen = () => {
   const [loading, setLoading] = useState(true);
   const [refreshing, setRefreshing] = useState(false);
   const navigation = useNavigationContainerRef();
-  const insets = useSafeAreaInsets()
+  const insets = useSafeAreaInsets();
   const fetchRoutes = useCallback(async (pageNum = 1) => {
     try {
       if (pageNum === 1) setLoading(true);
-      const res = await v2RouteCourierListRoutes({ query: { page: pageNum, size: PAGE_SIZE } });
+      const res = await v2RouteCourierListRoutes({
+        query: { page: pageNum, size: PAGE_SIZE },
+      });
       const data = res.data;
 
       if (pageNum === 1) {
@@ -152,7 +156,8 @@ const RoutesScreen = () => {
             style={styles.icon}
           />
           <Text style={styles.infoText}>
-            {formatTime(route.start_time ?? undefined)} - {formatTime(route.finish_time ?? undefined)}
+            {formatTime(route.start_time ?? undefined)} -{" "}
+            {formatTime(route.finish_time ?? undefined)}
           </Text>
         </View>
 
@@ -244,10 +249,7 @@ const RoutesScreen = () => {
           headerLeft: () => (
             <DrawerToggleButton
               tintColor={lightTheme.theme.white}
-
-
-            >
-            </DrawerToggleButton>
+            ></DrawerToggleButton>
           ),
           headerRight: () => (
             <View>

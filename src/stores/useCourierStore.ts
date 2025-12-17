@@ -8,7 +8,7 @@ import {
   userUserDetails,
   v2TimezoneGetUserTimezone,
   CourierProfile,
-  courierGetProfile
+  courierGetProfile,
 } from "@/openapi";
 import { create } from "zustand";
 import { useLogoutEventStore } from "./useLogoutEventStore";
@@ -97,7 +97,7 @@ export const useCourierStore = create<CourierStoreState>((set) => ({
     try {
       const resp = await v2TimezoneGetUserTimezone();
       set({ timezone: resp.data?.timezone });
-    } catch { }
+    } catch {}
   },
 
   clear: () => {

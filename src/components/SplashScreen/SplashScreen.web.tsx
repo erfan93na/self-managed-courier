@@ -1,12 +1,12 @@
-import loadingAnimation from '@/src/assets/loading-white.json';
+import loadingAnimation from "@/src/assets/loading-white.json";
 import { StatusBar } from "expo-status-bar";
-import Lottie from 'lottie-react';
+import Lottie from "lottie-react";
 import { Image, StyleSheet, Text, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { lightTheme } from "../../utils/theme";
 
 export default function SplashScreen() {
-  const { bottom } = useSafeAreaInsets()
+  const { bottom } = useSafeAreaInsets();
   return (
     <View style={styles.container}>
       <StatusBar style="light" />
@@ -18,8 +18,8 @@ export default function SplashScreen() {
       />
 
       <View style={[styles.footer, { bottom: bottom + 40 }]}>
-        <View style={{ width: 230, height: 230 }}
-        ><Lottie animationData={loadingAnimation} loop autoPlay />
+        <View style={{ width: 230, height: 230 }}>
+          <Lottie animationData={loadingAnimation} loop autoPlay />
         </View>
         <Text style={styles.footerText}>Powered by TrendPlus</Text>
       </View>

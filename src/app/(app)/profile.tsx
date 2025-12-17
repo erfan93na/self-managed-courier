@@ -7,18 +7,17 @@ import { Image, ScrollView, StyleSheet, Text, View } from "react-native";
 import { BASE_URL } from "@/src/config";
 import { IconSetName } from "@/src/types";
 import { lightTheme } from "@/src/utils/theme";
-import { toZonedTime } from 'date-fns-tz';
+import { toZonedTime } from "date-fns-tz";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { useCourierStore } from "../../stores/useCourierStore";
 export default function ProfileScreen() {
-  const insets = useSafeAreaInsets()
+  const insets = useSafeAreaInsets();
   const { info, loading, timezone, fetchTimezone } = useCourierStore();
   const [serverTime, setServerTime] = useState("");
   const [regionLabel, setRegionLabel] = useState("");
 
   useEffect(() => {
     if (!timezone) fetchTimezone();
-
   }, []);
 
   // Format server time using date-fns-tz
@@ -75,11 +74,7 @@ export default function ProfileScreen() {
   }) => (
     <View style={styles.infoRow}>
       <View style={styles.infoIconContainer}>
-        <Icon
-          name={icon}
-          size={22}
-          color={lightTheme.theme.primary}
-        />
+        <Icon name={icon} size={22} color={lightTheme.theme.primary} />
       </View>
       <View style={{ flex: 1 }}>
         <Text style={styles.infoLabel}>{label}</Text>
@@ -103,11 +98,11 @@ export default function ProfileScreen() {
                 source={
                   info?.avatar && info.avatar.file_path && info.avatar.file_name
                     ? {
-                      uri:
-                        BASE_URL +
-                        info.avatar.file_path +
-                        info.avatar.file_name,
-                    }
+                        uri:
+                          BASE_URL +
+                          info.avatar.file_path +
+                          info.avatar.file_name,
+                      }
                     : require("../../assets/avatar.png")
                 }
               />

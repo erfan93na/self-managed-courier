@@ -1,6 +1,8 @@
 import { courierSetState } from "@/openapi";
 import Button from "@/src/components/Button";
-import CustomBottomSheet, { BottomSheetRef } from "@/src/components/CustomBottomSheet";
+import CustomBottomSheet, {
+  BottomSheetRef,
+} from "@/src/components/CustomBottomSheet";
 import React, { forwardRef, useCallback } from "react";
 import { Image, Text, View } from "react-native";
 
@@ -67,13 +69,17 @@ const NextDelivery = forwardRef<NextDeliveryRef, NextDeliveryProps>(
             source={require("@/src/assets/next-delivery.png")}
           />
           <Text style={styles.text}>
-            Please tap on `Start Next Delivery` once {'\n'} go to next delivery.
+            Please tap on `Start Next Delivery` once {"\n"} go to next delivery.
           </Text>
-          <Button onPress={onNextDelivery} width="80%" text="Start Next Delivery" />
+          <Button
+            onPress={onNextDelivery}
+            width="80%"
+            text="Start Next Delivery"
+          />
         </View>
       </CustomBottomSheet>
     );
-  }
+  },
 );
 
 export default NextDelivery;

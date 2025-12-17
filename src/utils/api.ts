@@ -1,5 +1,5 @@
 // apiClient.ts
- import axios from "axios";
+import axios from "axios";
 import { API_URL } from "../config";
 import { useAuthStore } from "../stores/useAuthStore";
 
@@ -7,7 +7,7 @@ export const apiClient = axios.create({
   baseURL: API_URL,
   timeout: 10000, // auto fail after 6s
 });
- 
+
 // Response interceptor
 apiClient.interceptors.response.use(
   (response) => response,
@@ -25,5 +25,5 @@ apiClient.interceptors.response.use(
     }
 
     return Promise.reject(error);
-  }
+  },
 );

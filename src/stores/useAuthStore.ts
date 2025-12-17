@@ -1,8 +1,13 @@
- import { client } from "@/openapi/client.gen";
+import { client } from "@/openapi/client.gen";
 import AsyncStorage from "@react-native-async-storage/async-storage";
 import { create } from "zustand";
 import { useLogoutEventStore } from "./useLogoutEventStore";
-import { authenticationLogin, AuthenticationLoginError, BodyAuthenticationLogin, TokenSchema } from "@/openapi";
+import {
+  authenticationLogin,
+  AuthenticationLoginError,
+  BodyAuthenticationLogin,
+  TokenSchema,
+} from "@/openapi";
 
 export interface AuthStoreState {
   session: TokenSchema | null;
@@ -54,7 +59,6 @@ export const useAuthStore = create<AuthStoreState>((set) => ({
     await AsyncStorage.removeItem("refresh_token");
     set({ session: null, isLoading: false });
     useLogoutEventStore.getState().triggerLogout();
-
   },
 
   checkStoredTokens: async () => {

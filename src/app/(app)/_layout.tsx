@@ -30,7 +30,7 @@ function CustomDrawerContent() {
   interface MenuItem {
     id: string;
     title: string;
-    icon: IconSetName<typeof Icon>
+    icon: IconSetName<typeof Icon>;
     route?: Href;
     onPress?: () => void;
     isDestructive?: boolean;
@@ -44,7 +44,8 @@ function CustomDrawerContent() {
       title: "Routes",
       icon: "map-marker-multiple",
       route: "/routes",
-    }, {
+    },
+    {
       id: "add-order",
       title: "Add Order",
       icon: "package",
@@ -79,18 +80,19 @@ function CustomDrawerContent() {
             source={
               userData?.avatar
                 ? {
-                  uri:
-                    BASE_URL +
-                    userData.avatar.file_path +
-                    userData.avatar.file_name,
-                }
+                    uri:
+                      BASE_URL +
+                      userData.avatar.file_path +
+                      userData.avatar.file_name,
+                  }
                 : require("@/src/assets/avatar.png")
             }
           />
         </View>
         <Text style={styles.userName}>
-          {`${userData?.first_name ?? ""} ${userData?.last_name ?? ""
-            }`.trim() || "Courier"}
+          {`${userData?.first_name ?? ""} ${
+            userData?.last_name ?? ""
+          }`.trim() || "Courier"}
         </Text>
         {userData?.email && (
           <Text style={styles.userEmail}>{userData.email}</Text>
@@ -148,9 +150,11 @@ export default function AuthenticatedLayout() {
     <Drawer
       drawerContent={CustomDrawerContent}
       screenOptions={{
-        headerStyle: { backgroundColor: lightTheme.theme.primary, borderBottomColor: "transparent" },
+        headerStyle: {
+          backgroundColor: lightTheme.theme.primary,
+          borderBottomColor: "transparent",
+        },
         headerTintColor: lightTheme.theme.white,
-
       }}
     >
       <Drawer.Screen
@@ -171,7 +175,12 @@ export default function AuthenticatedLayout() {
       />
       <Drawer.Screen
         name="add-order"
-        options={{ drawerLabel: "Add Order", title: "Add Order", headerShown: true }} />
+        options={{
+          drawerLabel: "Add Order",
+          title: "Add Order",
+          headerShown: true,
+        }}
+      />
     </Drawer>
   );
 }
