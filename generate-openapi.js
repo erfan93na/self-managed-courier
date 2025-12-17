@@ -10,13 +10,15 @@ const OPENAPI_URL = `${API_BASE_URL}/openapi.json`;
 const OUTPUT_DIR = "./openapi";
 
 function generateClient() {
-  console.log("⚡ Generating TypeScript client from OpenAPI spec...");
-  execSync(
-    `npx @hey-api/openapi-ts -i ${OPENAPI_URL} -o ${OUTPUT_DIR} --client @hey-api/client-axios`,
-    { stdio: "inherit" }
-  );
+    console.log("⚡ Generating TypeScript client from OpenAPI spec...");
+    execSync(
+        `npx @hey-api/openapi-ts -i ${OPENAPI_URL} -o ${OUTPUT_DIR} --client @hey-api/client-axios`,
+        {
+            stdio: "inherit",
+        },
+    );
 
-  console.log("✅ Done!");
+    console.log("✅ Done!");
 }
 
 generateClient();

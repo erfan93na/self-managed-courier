@@ -8,32 +8,32 @@ import { API_URL } from "../config";
 import { apiClient } from "../utils/api";
 
 client.setConfig({
-  axios: apiClient,
-  throwOnError: true,
-  baseURL: API_URL,
+    axios: apiClient,
+    throwOnError: true,
+    baseURL: API_URL,
 });
 
 export default function RootLayout() {
-  const { session, checkStoredTokens, isChecking } = useAuthStore();
+    const { session, checkStoredTokens, isChecking } = useAuthStore();
 
-  useEffect(() => {
-    checkStoredTokens();
-  }, []);
+    useEffect(() => {
+        checkStoredTokens();
+    }, []);
 
-  if (isChecking) return <SplashScreen />;
+    if (isChecking) return <SplashScreen />;
 
-  return (
-    <>
-      <Stack screenOptions={{ headerShown: false }}>
-        <Stack.Protected guard={Boolean(session)}>
-          <Stack.Screen name="(app)" />
-        </Stack.Protected>
+    return (
+        <>
+            <Stack screenOptions={{ headerShown: false }}>
+                <Stack.Protected guard={Boolean(session)}>
+                    <Stack.Screen name="(app)" />
+                </Stack.Protected>
 
-        <Stack.Protected guard={!session}>
-          <Stack.Screen name="(auth)/login" />
-        </Stack.Protected>
-      </Stack>
-      <ToastManager />
-    </>
-  );
+                <Stack.Protected guard={!session}>
+                    <Stack.Screen name="(auth)/login" />
+                </Stack.Protected>
+            </Stack>
+            <ToastManager />
+        </>
+    );
 }
