@@ -1,8 +1,11 @@
 import { courierSetState, UndeliveredMissionStatus } from "@/openapi";
 import Button from "@/src/components/Button";
-import CustomBottomSheet, { BottomSheetRef } from "@/src/components/CustomBottomSheet";
+import CustomBottomSheet, {
+  BottomSheetRef,
+} from "@/src/components/CustomBottomSheet";
 import React, { forwardRef, useCallback, useEffect, useState } from "react";
 import { Image, Text, View } from "react-native";
+import { TextField } from "../ui-inputs";
 
 export interface DeliveryStatusRef {
   open: () => void;
@@ -22,29 +25,42 @@ interface DeliveryStatusProps {
   };
 }
 
+type PendingAction =
+  | { type: "Delivered" }
+  | { type: "Undelivered"; status: UndeliveredMissionStatus }
+  | null;
+
 const DeliveryStatus = forwardRef<DeliveryStatusRef, DeliveryStatusProps>(
   function DeliveryStatus({ styles, onPress, orderDetails, routeData }, ref) {
     const bottomSheetRef = React.useRef<BottomSheetRef>(null);
+
     const [undeliveredStat, setUndeliveredStat] = useState(false);
+    const [pendingAction, setPendingAction] = useState<PendingAction>(null);
+    const [comment, setComment] = useState("");
 
-    useEffect(() => setUndeliveredStat(false), [orderDetails?.id]);
+    useEffect(() => {
+      setUndeliveredStat(false);
+      setPendingAction(null);
+      setComment("");
+    }, [orderDetails?.id]);
 
-    const onDelivered = useCallback(async () => {
+    const submitDelivered = useCallback(async () => {
       try {
         const res = await courierSetState({
           body: {
             state: "Delivered",
             route_id: +routeData.route_id,
             order_id: +orderDetails.id,
+            ...(comment && { comment }),
           },
         });
         if (res.status === 200) onPress();
       } catch (e) {
         console.log(e);
       }
-    }, [routeData?.route_id, orderDetails?.id, onPress]);
+    }, [routeData?.route_id, orderDetails?.id, comment, onPress]);
 
-    const onUndelivered = useCallback(
+    const submitUndelivered = useCallback(
       async (status: UndeliveredMissionStatus) => {
         try {
           const res = await courierSetState({
@@ -53,6 +69,7 @@ const DeliveryStatus = forwardRef<DeliveryStatusRef, DeliveryStatusProps>(
               route_id: +routeData.route_id,
               order_id: +orderDetails.id,
               undeliver_type: status,
+              ...(comment && { comment }),
             },
           });
           if (res.status === 200) onPress();
@@ -60,10 +77,9 @@ const DeliveryStatus = forwardRef<DeliveryStatusRef, DeliveryStatusProps>(
           console.log(e);
         }
       },
-      [routeData?.route_id, orderDetails?.id, onPress]
+      [routeData?.route_id, orderDetails?.id, comment, onPress],
     );
 
-    // Expose open / close / toggle methods
     React.useImperativeHandle(ref, () => ({
       open: () => bottomSheetRef.current?.open(),
       close: () => bottomSheetRef.current?.close(),
@@ -76,38 +92,94 @@ const DeliveryStatus = forwardRef<DeliveryStatusRef, DeliveryStatusProps>(
         containerStyle={{
           borderTopRightRadius: 50,
           borderTopLeftRadius: 50,
-          paddingVertical: 20, backgroundColor: 'white',
-          overflow: 'hidden',
+          paddingVertical: 20,
+          backgroundColor: "white",
+          overflow: "hidden",
         }}
       >
-        {undeliveredStat ? (
+        {pendingAction ? (
+          /* ================= COMMENT STEP ================= */
+          <View style={styles.actionSheetSmartWrap}>
+            <TextField
+              value={comment}
+              onChangeText={setComment}
+              placeholder="Optional comment..."
+              multiline
+              containerStyle={{ width: "85%", marginVertical: 15 }}
+              style={{
+                minHeight: 80,
+                textAlignVertical: "top",
+              }}
+            />
+
+            <Button
+              width="85%"
+              text="Confirm"
+              onPress={() => {
+                if (pendingAction.type === "Delivered") {
+                  submitDelivered();
+                } else {
+                  submitUndelivered(pendingAction.status);
+                }
+              }}
+            />
+
+            <Button
+              width="85%"
+              text="Back"
+              style={{ marginTop: 10 }}
+              onPress={() => setPendingAction(null)}
+            />
+          </View>
+        ) : undeliveredStat ? (
+          /* ================= UNDELIVERED STATES ================= */
           <View style={styles.actionSheetSmartWrap}>
             <Button
-              onPress={() => onUndelivered("Undelivered_Unreachable_Address")}
+              onPress={() =>
+                setPendingAction({
+                  type: "Undelivered",
+                  status: "Undelivered_Unreachable_Address",
+                })
+              }
               width="85%"
               style={{ marginBottom: 10 }}
               text="Undelivered Unreachable Address"
             />
             <Button
-              onPress={() => onUndelivered("Undelivered_Unreachable_Customer")}
+              onPress={() =>
+                setPendingAction({
+                  type: "Undelivered",
+                  status: "Undelivered_Unreachable_Customer",
+                })
+              }
               width="85%"
               style={{ marginBottom: 10 }}
               text="Undelivered Unreachable Customer"
             />
             <Button
-              onPress={() => onUndelivered("Undelivered_Unreachable_Dispatch")}
+              onPress={() =>
+                setPendingAction({
+                  type: "Undelivered",
+                  status: "Undelivered_Unreachable_Dispatch",
+                })
+              }
               width="85%"
               text="Undelivered Unreachable Dispatch"
             />
           </View>
         ) : (
+          /* ================= INITIAL STEP ================= */
           <View style={styles.actionSheetSmartWrap}>
             <Image
               style={styles.actionSheetImage}
               source={require("@/src/assets/delivered-undelivered.png")}
             />
-            <Text style={{ color: "#ACACAC", marginTop: 10 }}>Delivery Address</Text>
-            <Text style={[styles.text, { marginTop: 0 }]}>{orderDetails?.address}</Text>
+            <Text style={{ color: "#ACACAC", marginTop: 10 }}>
+              Delivery Address
+            </Text>
+            <Text style={[styles.text, { marginTop: 0 }]}>
+              {orderDetails?.address}
+            </Text>
 
             <View
               style={{
@@ -117,14 +189,22 @@ const DeliveryStatus = forwardRef<DeliveryStatusRef, DeliveryStatusProps>(
                 marginTop: 15,
               }}
             >
-              <Button onPress={onDelivered} width="45%" text="Delivered" />
-              <Button onPress={() => setUndeliveredStat(true)} width="45%" text="Undelivered" />
+              <Button
+                onPress={() => setPendingAction({ type: "Delivered" })}
+                width="45%"
+                text="Delivered"
+              />
+              <Button
+                onPress={() => setUndeliveredStat(true)}
+                width="45%"
+                text="Undelivered"
+              />
             </View>
           </View>
         )}
       </CustomBottomSheet>
     );
-  }
+  },
 );
 
 export default DeliveryStatus;

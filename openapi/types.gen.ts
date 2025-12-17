@@ -1089,7 +1089,7 @@ export type GeoLocationRequest = {
 /**
  * GeoLocationResponse
  *
- * Geo Location Schema
+ * Geo Location Response Schema
  */
 export type GeoLocationResponse = {
     /**
@@ -1625,7 +1625,7 @@ export type LockRoute = {
 /**
  * LogEventType
  */
-export type LogEventType = 'Created' | 'TimeUpdated' | 'FieldUpdated' | 'Scheduled' | 'Postponed' | 'Unassigned' | 'Cancelled';
+export type LogEventType = 'Created' | 'TimeUpdated' | 'FieldUpdated' | 'Scheduled' | 'Postponed' | 'Unassigned' | 'Cancelled' | 'Delivered';
 
 /**
  * LogsOutput
@@ -1848,6 +1848,20 @@ export type Mission = {
      * Delivered Or Undelivered Button Press Time
      */
     delivered_or_undelivered_button_press_time: string | null;
+};
+
+/**
+ * MissionCommentsOutput
+ */
+export type MissionCommentsOutput = {
+    /**
+     * Delivered Or Undelivered Button Press Time
+     */
+    delivered_or_undelivered_button_press_time?: string | null;
+    /**
+     * Courier Comment
+     */
+    courier_comment?: string | null;
 };
 
 /**
@@ -3156,6 +3170,10 @@ export type OrdersOutputV2 = {
      */
     is_deleted: boolean | null;
     recipient?: RecipientOutput | null;
+    /**
+     * Missions
+     */
+    missions?: Array<MissionCommentsOutput> | null;
 };
 
 /**
@@ -4503,6 +4521,10 @@ export type SetCourierState = {
      * Order Id
      */
     order_id?: number;
+    /**
+     * Comment
+     */
+    comment?: string | null;
 };
 
 /**
