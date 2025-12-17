@@ -1,11 +1,15 @@
 // hooks/useLocation.ts
-import * as Location from 'expo-location';
-import { useEffect, useState } from 'react';
+import * as Location from "expo-location";
+import { useEffect, useState } from "react";
+import { Platform } from "react-native";
 
 export function useLocation(
-  onChange?: (coords: { latitude: number; longitude: number }) => void
+  onChange?: (coords: { latitude: number; longitude: number }) => void,
 ) {
-  const [coords, setCoords] = useState<{ latitude: number; longitude: number } | null>(null);
+  const [coords, setCoords] = useState<{
+    latitude: number;
+    longitude: number;
+  } | null>(null);
   const [granted, setGranted] = useState<boolean | null>(null); // null = unknown
 
   useEffect(() => {
@@ -13,26 +17,44 @@ export function useLocation(
 
     (async () => {
       const { status } = await Location.requestForegroundPermissionsAsync();
-      const isGranted = status === 'granted';
+      const isGranted = status === "granted";
       setGranted(isGranted);
 
       if (!isGranted) return;
 
-      const position = await Location.getCurrentPositionAsync({ accuracy: Location.Accuracy.High });
-      setCoords({ latitude: position.coords.latitude, longitude: position.coords.longitude });
-      if (onChange) onChange({ latitude: position.coords.latitude, longitude: position.coords.longitude });
+      const position = await Location.getCurrentPositionAsync({
+        accuracy: Location.Accuracy.High,
+      });
+      setCoords({
+        latitude: position.coords.latitude,
+        longitude: position.coords.longitude,
+      });
+      if (onChange)
+        onChange({
+          latitude: position.coords.latitude,
+          longitude: position.coords.longitude,
+        });
 
       sub = await Location.watchPositionAsync(
         { accuracy: Location.Accuracy.High, distanceInterval: 5 },
-        p => {
-          setCoords({ latitude: p.coords.latitude, longitude: p.coords.longitude });
-          if (onChange) onChange({ latitude: p.coords.latitude, longitude: p.coords.longitude });
-        }
+        (p) => {
+          setCoords({
+            latitude: p.coords.latitude,
+            longitude: p.coords.longitude,
+          });
+          if (onChange)
+            onChange({
+              latitude: p.coords.latitude,
+              longitude: p.coords.longitude,
+            });
+        },
       );
     })();
 
     return () => {
-      sub?.remove();
+      if (Platform.OS !== "web") {
+        sub?.remove();
+      }
     };
   }, []);
 
