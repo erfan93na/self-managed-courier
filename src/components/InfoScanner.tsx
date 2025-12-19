@@ -1,10 +1,11 @@
 import { CameraType, CameraView, useCameraPermissions } from "expo-camera";
 import React, { forwardRef, useImperativeHandle, useRef, useState } from "react";
-import { Dimensions, KeyboardAvoidingView, Platform, StyleSheet, Text, View } from "react-native";
+import { KeyboardAvoidingView, Platform, StyleSheet, Text, View } from "react-native";
 
 import CustomBottomSheet, { BottomSheetRef } from "@/src/components/CustomBottomSheet";
 import { lightTheme } from "@/src/utils/theme";
 import Button from "./Button";
+import { cameraViewHeight, paddingTop, sheetHeight } from "../utils/constants";
 
 export interface InfoScannerRef {
     open: () => void;
@@ -111,11 +112,7 @@ const InfoScanner = forwardRef<InfoScannerRef, InfoScannerProps>(function InfoSc
 });
 
 export default InfoScanner;
-const windowWidth = Dimensions.get("window").width;
-const cameraNativeHeight = (windowWidth * 4) / 3;
-const cameraViewHeight = Dimensions.get("window").height * 0.5;
-const paddingTop = cameraNativeHeight - cameraViewHeight;
-const sheetHeight = cameraViewHeight + paddingTop;
+
 const styles = StyleSheet.create({
     sheetContainer: {
         backgroundColor: "white",

@@ -6,6 +6,7 @@ import ToastManager from "toastify-react-native";
 import SplashScreen from "../components/SplashScreen/SplashScreen";
 import { API_URL } from "../config";
 import { apiClient } from "../utils/api";
+import { WebLayout } from "../components/WebLayout";
 
 client.setConfig({
     axios: apiClient,
@@ -23,7 +24,7 @@ export default function RootLayout() {
     if (isChecking) return <SplashScreen />;
 
     return (
-        <>
+        <WebLayout>
             <Stack screenOptions={{ headerShown: false }}>
                 <Stack.Protected guard={Boolean(session)}>
                     <Stack.Screen name="(app)" />
@@ -34,6 +35,6 @@ export default function RootLayout() {
                 </Stack.Protected>
             </Stack>
             <ToastManager />
-        </>
+        </WebLayout>
     );
 }

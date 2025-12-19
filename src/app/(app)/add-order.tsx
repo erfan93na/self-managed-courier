@@ -206,18 +206,17 @@ export default function AddOrderScreen() {
     const toggleLocationPicker = () => {
         locationSheetRef.current?.toggle();
     };
+    const toggleScanner = () => {
+        setIsScannerOpen((prev) => !prev);
+        scannerRef.current?.toggle();
+    };
     return (
         <>
             <Drawer.Screen
                 options={{
                     headerRight: () => (
                         <View style={{ flexDirection: "row", gap: 10, marginHorizontal: 6 }}>
-                            <TouchableOpacity
-                                onPress={() => {
-                                    setIsScannerOpen((prev) => !prev);
-                                    scannerRef.current?.toggle();
-                                }}
-                            >
+                            <TouchableOpacity onPress={toggleScanner}>
                                 <MaterialIcons
                                     name={isScannerOpen ? "close" : "document-scanner"}
                                     size={28}

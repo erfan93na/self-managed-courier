@@ -22,7 +22,7 @@ export default ({ config }: ConfigContext): ExpoConfig => ({
     },
 
     web: {
-        output: "static",
+        output: "single",
         favicon: "./src/assets/app-logo.png",
     },
 

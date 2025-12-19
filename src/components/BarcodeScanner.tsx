@@ -2,7 +2,6 @@ import Icon from "@expo/vector-icons/MaterialCommunityIcons";
 import { CameraType, CameraView, useCameraPermissions } from "expo-camera";
 import React, { forwardRef, useImperativeHandle, useRef, useState } from "react";
 import {
-    Dimensions,
     KeyboardAvoidingView,
     Modal,
     Platform,
@@ -19,6 +18,7 @@ import { lightTheme } from "@/src/utils/theme";
 import BarcodeScanning from "@react-native-ml-kit/barcode-scanning";
 import Button from "./Button";
 import CustomBottomSheet, { BottomSheetRef } from "./CustomBottomSheet";
+import { cameraViewHeight, paddingTop, sheetHeight } from "../utils/constants";
 
 export interface BarcodeScannerRef {
     open: () => void;
@@ -219,11 +219,7 @@ const BarcodeScanner = forwardRef<BarcodeScannerRef, BarcodeScannerProps>(functi
 });
 
 export default BarcodeScanner;
-const windowWidth = Dimensions.get("window").width;
-const cameraNativeHeight = (windowWidth * 4) / 3;
-const cameraViewHeight = Dimensions.get("window").height * 0.5;
-const paddingTop = cameraNativeHeight - cameraViewHeight;
-const sheetHeight = cameraViewHeight + paddingTop;
+
 const styles = StyleSheet.create({
     sheetContainer: {
         backgroundColor: "white",
