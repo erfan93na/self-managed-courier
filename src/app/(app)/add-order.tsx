@@ -1,7 +1,14 @@
-import { OcrData, ocrScanImage, v2OrdersCustomerCreateSingleOrder } from "@/openapi";
+import {
+    OcrData,
+    addressScanBase64,
+    addressGetGeoLocation,
+    v2OrdersCustomerCreateSingleOrder,
+} from "@/openapi";
+import { BottomSheetRef } from "@/src/components/CustomBottomSheet";
 import InfoScanner, { InfoScannerRef } from "@/src/components/InfoScanner";
 import { LoadingOverlay } from "@/src/components/LoadingOverlay";
-import { ButtonField, DatePickerField, SelectField, TextField } from "@/src/components/ui-inputs";
+import LocationPickerSheet from "@/src/components/LocationPickerSheet/LocationPickerSheet";
+import { Button, DatePickerField, SelectField, TextField } from "@/src/components/ui-inputs";
 import { useCourierStore } from "@/src/stores/useCourierStore";
 import { OrderFormData, OrderType } from "@/src/types";
 import { MaterialIcons } from "@expo/vector-icons";
@@ -18,7 +25,7 @@ import {
 import { toZonedTime } from "date-fns-tz";
 import Drawer from "expo-router/drawer";
 import React, { useEffect, useRef, useState } from "react";
-import { Controller, useForm } from "react-hook-form";
+import { Controller, useForm, useWatch } from "react-hook-form";
 import { ScrollView, TouchableOpacity, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { Toast } from "toastify-react-native";
@@ -37,12 +44,10 @@ export default function AddOrderScreen() {
     const [isScannerOpen, setIsScannerOpen] = useState(false);
     const [isFetchingOcr, setIsFetchingOcr] = useState(false);
     const insets = useSafeAreaInsets();
-
     useEffect(() => {
         if (!timezone) fetchTimezone();
         fetchCourierProfile();
     }, []);
-
     useEffect(() => {
         if (!profile?.shifts || !timezone) return;
 
@@ -90,9 +95,9 @@ export default function AddOrderScreen() {
                 body: {
                     parcel_type: data.parcel_type,
                     barcode: data.barcode,
-                    lat: data.lat ?? undefined,
-                    lon: data.lon ?? undefined,
-                    address: data.address,
+                    lat: data.lat,
+                    lon: data.lon,
+                    address: data.street,
                     postal_code: data.postal_code,
                     city: data.city,
                     country: data.country,
@@ -119,22 +124,32 @@ export default function AddOrderScreen() {
         if (!base64) return;
         try {
             setIsFetchingOcr(true);
-            const res = await ocrScanImage({ body: { image: base64 } });
+            const res = await addressScanBase64({ body: { image: base64 } });
             if (res.status === 200 && res.data?.data) {
                 const parsedData = res.data.data;
-                const fields: (keyof OrderFormData & keyof OcrData)[] = [
-                    "recipient_first_name",
-                    "recipient_last_name",
-                    "address",
-                    "postal_code",
-                    "city",
-                    "country",
-                    "recipient_phone",
-                    "recipient_email",
-                    "barcode",
-                ];
-                fields.forEach(
-                    (field) => parsedData[field] != null && setValue(field, parsedData[field]),
+                const fieldsMapping: { [key in keyof OrderFormData]: keyof OcrData | null } = {
+                    recipient_first_name: "recipient_first_name",
+                    recipient_last_name: "recipient_last_name",
+                    recipient_phone: "recipient_phone",
+                    recipient_email: "recipient_email",
+                    postal_code: "postal_code",
+
+                    city: "city",
+                    country: "country",
+                    street: "street",
+                    barcode: "barcode",
+                    lat: "extracted_lat",
+                    lon: "extracted_lon",
+                    expected_delivery_date: null,
+                    parcel_type: null,
+                    time_window_earliest: null,
+                    time_window_latest: null,
+                };
+                Object.entries(fieldsMapping).forEach(
+                    ([field, ocrField]) =>
+                        ocrField &&
+                        parsedData[ocrField] !== null &&
+                        setValue(field as keyof OrderFormData, parsedData[ocrField]),
                 );
             }
         } catch (err) {
@@ -145,25 +160,74 @@ export default function AddOrderScreen() {
             scannerRef.current?.close();
         }
     };
+    const street = useWatch({ control, name: "street" });
+    const city = useWatch({ control, name: "city" });
+    const postalCode = useWatch({ control, name: "postal_code" });
+    const country = useWatch({ control, name: "country" });
+    const lat = useWatch({ control, name: "lat" });
+    const lon = useWatch({ control, name: "lon" });
 
+    const geoDebounceTimer = useRef<number | null>(null);
+
+    useEffect(() => {
+        if (!street || !country) return;
+
+        const getGeolocation = async () => {
+            try {
+                const res = await addressGetGeoLocation({
+                    body: {
+                        street,
+                        city: city || null,
+                        postal_code: postalCode || null,
+                        country,
+                    },
+                });
+
+                if (res.status === 200 && res.data?.success) {
+                    const { latitude, longitude } = res.data.data.coordinate;
+
+                    setValue("lat", latitude, { shouldDirty: true });
+                    setValue("lon", longitude, { shouldDirty: true });
+                }
+            } catch (e) {
+                console.warn("Address resolve failed", e);
+            }
+        };
+
+        if (geoDebounceTimer.current) clearTimeout(geoDebounceTimer.current);
+        geoDebounceTimer.current = setTimeout(getGeolocation, 500);
+
+        return () => {
+            if (geoDebounceTimer.current) clearTimeout(geoDebounceTimer.current);
+        };
+    }, [street, city, postalCode, country, setValue]);
+    const locationSheetRef = useRef<BottomSheetRef>(null);
+
+    const toggleLocationPicker = () => {
+        locationSheetRef.current?.toggle();
+    };
     return (
         <>
             <Drawer.Screen
                 options={{
                     headerRight: () => (
-                        <TouchableOpacity
-                            style={{ marginRight: 16 }}
-                            onPress={() => {
-                                setIsScannerOpen((prev) => !prev);
-                                scannerRef.current?.toggle();
-                            }}
-                        >
-                            <MaterialIcons
-                                name={isScannerOpen ? "close" : "document-scanner"}
-                                size={28}
-                                color="#fff"
-                            />
-                        </TouchableOpacity>
+                        <View style={{ flexDirection: "row", gap: 10, marginHorizontal: 6 }}>
+                            <TouchableOpacity
+                                onPress={() => {
+                                    setIsScannerOpen((prev) => !prev);
+                                    scannerRef.current?.toggle();
+                                }}
+                            >
+                                <MaterialIcons
+                                    name={isScannerOpen ? "close" : "document-scanner"}
+                                    size={28}
+                                    color="#fff"
+                                />
+                            </TouchableOpacity>
+                            <TouchableOpacity onPress={toggleLocationPicker}>
+                                <MaterialIcons name="location-on" size={28} color="#fff" />
+                            </TouchableOpacity>
+                        </View>
                     ),
                 }}
             />
@@ -208,6 +272,7 @@ export default function AddOrderScreen() {
                     <Controller
                         control={control}
                         name="lat"
+                        rules={{ required: "Required" }}
                         render={({ field, fieldState }) => (
                             <TextField
                                 label="Latitude"
@@ -221,6 +286,7 @@ export default function AddOrderScreen() {
                     <Controller
                         control={control}
                         name="lon"
+                        rules={{ required: "Required" }}
                         render={({ field, fieldState }) => (
                             <TextField
                                 label="Longitude"
@@ -233,19 +299,8 @@ export default function AddOrderScreen() {
                     />
                     <Controller
                         control={control}
-                        name="address"
-                        render={({ field, fieldState }) => (
-                            <TextField
-                                label="Address"
-                                value={field.value}
-                                onChangeText={field.onChange}
-                                error={fieldState.error?.message}
-                            />
-                        )}
-                    />
-                    <Controller
-                        control={control}
                         name="postal_code"
+                        rules={{ required: "Required" }}
                         render={({ field, fieldState }) => (
                             <TextField
                                 label="Postal Code"
@@ -257,7 +312,21 @@ export default function AddOrderScreen() {
                     />
                     <Controller
                         control={control}
+                        name="street"
+                        rules={{ required: "Required" }}
+                        render={({ field, fieldState }) => (
+                            <TextField
+                                label="Street"
+                                value={field.value}
+                                onChangeText={field.onChange}
+                                error={fieldState.error?.message}
+                            />
+                        )}
+                    />
+                    <Controller
+                        control={control}
                         name="city"
+                        rules={{ required: "Required" }}
                         render={({ field, fieldState }) => (
                             <TextField
                                 label="City"
@@ -270,6 +339,7 @@ export default function AddOrderScreen() {
                     <Controller
                         control={control}
                         name="country"
+                        rules={{ required: "Required" }}
                         render={({ field, fieldState }) => (
                             <TextField
                                 label="Country"
@@ -366,7 +436,6 @@ export default function AddOrderScreen() {
                             );
                         }}
                     />
-
                     <Controller
                         control={control}
                         name="time_window_latest"
@@ -385,9 +454,19 @@ export default function AddOrderScreen() {
                         }}
                     />
                 </ScrollView>
-                <ButtonField title="Submit Order" onPress={handleSubmit(onSubmit)} />
+                <Button title="Submit Order" onPress={handleSubmit(onSubmit)} />
 
                 <InfoScanner ref={scannerRef} onCaptured={handleScanResult} />
+                <LocationPickerSheet
+                    ref={locationSheetRef}
+                    initialCoordinate={lat && lon ? [lon, lat] : undefined}
+                    onConfirm={(lat, lon) => {
+                        setValue("lat", lat, { shouldDirty: true });
+                        setValue("lon", lon, { shouldDirty: true });
+                        locationSheetRef.current?.close();
+                    }}
+                />
+
                 {isFetchingOcr && <LoadingOverlay />}
             </View>
         </>

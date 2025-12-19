@@ -14,7 +14,7 @@ import Animated, {
     withTiming,
 } from "react-native-reanimated";
 
-import React, { FC, useCallback, useState } from "react";
+import React, { FC, ReactNode, useCallback, useState } from "react";
 import {
     Pressable,
     ScrollView,
@@ -282,13 +282,13 @@ export const DatePickerField: FC<DatePickerFieldProps> = ({
 
 /** ===================== Button ===================== */
 interface ButtonProps extends BaseFieldProps {
-    title: string;
+    title: ReactNode;
     onPress: () => void;
     buttonStyle?: ViewStyle;
     titleStyle?: TextStyle;
 }
 
-export const ButtonField: FC<ButtonProps> = ({
+export const Button: FC<ButtonProps> = ({
     title,
     onPress,
     containerStyle,
@@ -298,7 +298,11 @@ export const ButtonField: FC<ButtonProps> = ({
     return (
         <View style={[styles.container, containerStyle]}>
             <TouchableOpacity style={[styles.button, buttonStyle]} onPress={onPress}>
-                <Text style={[styles.buttonText, titleStyle]}>{title}</Text>
+                {typeof title === "string" ? (
+                    <Text style={[styles.buttonText, titleStyle]}>{title}</Text>
+                ) : (
+                    title
+                )}
             </TouchableOpacity>
         </View>
     );

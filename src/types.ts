@@ -10,12 +10,12 @@ export enum OrderType {
 export interface OrderFormData {
     parcel_type: string;
     barcode: string;
-    lat?: number;
-    lon?: number;
-    address?: string;
-    postal_code?: string;
-    city?: string;
-    country?: string;
+    lat: number;
+    lon: number;
+    postal_code: string;
+    city: string;
+    country: string;
+    street: string;
     service_time?: number;
     time_window_earliest: Date;
     time_window_latest: Date;

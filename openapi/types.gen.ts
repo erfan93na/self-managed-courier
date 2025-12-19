@@ -1153,6 +1153,10 @@ export type GetMarkersPolylinesResponse = {
      * Polylines
      */
     polylines: Array<Polyline>;
+    /**
+     * Actual Polylines
+     */
+    actual_polylines?: Array<Polyline> | null;
 };
 
 /**
@@ -2344,6 +2348,20 @@ export type OcrData = {
      * Extracted Lon
      */
     extracted_lon?: number | null;
+};
+
+/**
+ * OCRRequest
+ *
+ * OCR Request Schema
+ */
+export type OcrRequest = {
+    /**
+     * Image
+     *
+     * Base64 encoded image string
+     */
+    image: string;
 };
 
 /**
@@ -9107,6 +9125,34 @@ export type CustomerDeleteOrderResponses = {
 
 export type CustomerDeleteOrderResponse = CustomerDeleteOrderResponses[keyof CustomerDeleteOrderResponses];
 
+export type CustomerDeleteOrdersBulkData = {
+    /**
+     * Order Ids
+     */
+    body: Array<number>;
+    path?: never;
+    query?: never;
+    url: '/customer/hubs/bulk_orders/';
+};
+
+export type CustomerDeleteOrdersBulkErrors = {
+    /**
+     * Validation Error
+     */
+    422: HttpValidationError;
+};
+
+export type CustomerDeleteOrdersBulkError = CustomerDeleteOrdersBulkErrors[keyof CustomerDeleteOrdersBulkErrors];
+
+export type CustomerDeleteOrdersBulkResponses = {
+    /**
+     * Successful Response
+     */
+    204: void;
+};
+
+export type CustomerDeleteOrdersBulkResponse = CustomerDeleteOrdersBulkResponses[keyof CustomerDeleteOrdersBulkResponses];
+
 export type CustomerGetASingleHubOrderData = {
     body?: never;
     path: {
@@ -10098,6 +10144,36 @@ export type V2OrdersCustomerListOrdersResponses = {
 
 export type V2OrdersCustomerListOrdersResponse = V2OrdersCustomerListOrdersResponses[keyof V2OrdersCustomerListOrdersResponses];
 
+export type V2OrdersCustomerGetOrderData = {
+    body?: never;
+    path: {
+        /**
+         * Order Id
+         */
+        order_id: number;
+    };
+    query?: never;
+    url: '/v2/customer/orders/{order_id}';
+};
+
+export type V2OrdersCustomerGetOrderErrors = {
+    /**
+     * Validation Error
+     */
+    422: HttpValidationError;
+};
+
+export type V2OrdersCustomerGetOrderError = V2OrdersCustomerGetOrderErrors[keyof V2OrdersCustomerGetOrderErrors];
+
+export type V2OrdersCustomerGetOrderResponses = {
+    /**
+     * Successful Response
+     */
+    200: OrdersOutputV2;
+};
+
+export type V2OrdersCustomerGetOrderResponse = V2OrdersCustomerGetOrderResponses[keyof V2OrdersCustomerGetOrderResponses];
+
 export type V2OrdersTransporterListOrdersData = {
     body?: never;
     path?: never;
@@ -10163,6 +10239,36 @@ export type V2OrdersTransporterListOrdersResponses = {
 };
 
 export type V2OrdersTransporterListOrdersResponse = V2OrdersTransporterListOrdersResponses[keyof V2OrdersTransporterListOrdersResponses];
+
+export type V2OrdersTransporterGetOrderData = {
+    body?: never;
+    path: {
+        /**
+         * Order Id
+         */
+        order_id: number;
+    };
+    query?: never;
+    url: '/v2/transporter/orders/{order_id}';
+};
+
+export type V2OrdersTransporterGetOrderErrors = {
+    /**
+     * Validation Error
+     */
+    422: HttpValidationError;
+};
+
+export type V2OrdersTransporterGetOrderError = V2OrdersTransporterGetOrderErrors[keyof V2OrdersTransporterGetOrderErrors];
+
+export type V2OrdersTransporterGetOrderResponses = {
+    /**
+     * Successful Response
+     */
+    200: OrdersOutputV2;
+};
+
+export type V2OrdersTransporterGetOrderResponse = V2OrdersTransporterGetOrderResponses[keyof V2OrdersTransporterGetOrderResponses];
 
 export type V2OrdersCustomerCreateBulkOrderData = {
     body: BodyV2OrdersCustomerCreateBulkOrder;
@@ -10744,14 +10850,14 @@ export type V2StatsGetTotalGeneralStatsResponses = {
 
 export type V2StatsGetTotalGeneralStatsResponse = V2StatsGetTotalGeneralStatsResponses[keyof V2StatsGetTotalGeneralStatsResponses];
 
-export type AddressScanImageData = {
+export type AddressGetGeoLocationData = {
     body: GeoLocationRequest;
     path?: never;
     query?: never;
     url: '/api/v1/address/geolocation';
 };
 
-export type AddressScanImageErrors = {
+export type AddressGetGeoLocationErrors = {
     /**
      * Bad Request
      */
@@ -10766,16 +10872,49 @@ export type AddressScanImageErrors = {
     500: ErrorResponse;
 };
 
-export type AddressScanImageError = AddressScanImageErrors[keyof AddressScanImageErrors];
+export type AddressGetGeoLocationError = AddressGetGeoLocationErrors[keyof AddressGetGeoLocationErrors];
 
-export type AddressScanImageResponses = {
+export type AddressGetGeoLocationResponses = {
     /**
      * Successful Response
      */
     200: GeoLocationResponse;
 };
 
-export type AddressScanImageResponse = AddressScanImageResponses[keyof AddressScanImageResponses];
+export type AddressGetGeoLocationResponse = AddressGetGeoLocationResponses[keyof AddressGetGeoLocationResponses];
+
+export type AddressScanBase64Data = {
+    body: OcrRequest;
+    path?: never;
+    query?: never;
+    url: '/api/v1/address/ocr/scan-base64';
+};
+
+export type AddressScanBase64Errors = {
+    /**
+     * Bad Request
+     */
+    400: ErrorResponse;
+    /**
+     * Validation Error
+     */
+    422: HttpValidationError;
+    /**
+     * Internal Server Error
+     */
+    500: ErrorResponse;
+};
+
+export type AddressScanBase64Error = AddressScanBase64Errors[keyof AddressScanBase64Errors];
+
+export type AddressScanBase64Responses = {
+    /**
+     * Successful Response
+     */
+    200: OcrResponse;
+};
+
+export type AddressScanBase64Response = AddressScanBase64Responses[keyof AddressScanBase64Responses];
 
 export type AddressScanFileData = {
     body: BodyAddressScanFile;
