@@ -2,7 +2,7 @@ services:
   builder:
     build:
       context: ..
-      dockerfile: docker/Dockerfile
+      dockerfile: docker/Dockerfile.local
     container_name: web_builder
     volumes:
       - web_dist:/app/dist
