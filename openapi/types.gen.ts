@@ -1266,6 +1266,10 @@ export type HubShiftOutput = {
      * Finish Time
      */
     finish_time: string;
+    /**
+     * Transporter Fee Per Delivery
+     */
+    transporter_fee_per_delivery?: number | null;
 };
 
 /**
@@ -1527,9 +1531,37 @@ export type HubsSummaryOutput = {
      */
     name: string;
     /**
+     * Region
+     */
+    region: string;
+    /**
+     * Weight Capacity
+     */
+    weight_capacity: number;
+    /**
+     * Volume Capacity
+     */
+    volume_capacity: number;
+    /**
+     * Lat
+     */
+    lat: number;
+    /**
+     * Lon
+     */
+    lon: number;
+    /**
+     * Polygon
+     */
+    polygon?: string | null;
+    /**
+     * Transporter Fee Per Delivery
+     */
+    transporter_fee_per_delivery?: string | null;
+    /**
      * Hub Shifts
      */
-    hub_shifts: Array<HubShiftOutput> | null;
+    hub_shifts?: Array<HubShiftOutput> | null;
 };
 
 /**
@@ -2525,6 +2557,14 @@ export type OrderOutputWithVehicleType = {
      */
     region_id: number;
     /**
+     * Door Name
+     */
+    door_name?: string | null;
+    /**
+     * Door Code
+     */
+    door_code?: string | null;
+    /**
      * Id
      */
     id: number;
@@ -2708,6 +2748,14 @@ export type OrdersInput = {
      * Region Id
      */
     region_id: number;
+    /**
+     * Door Name
+     */
+    door_name: string;
+    /**
+     * Door Code
+     */
+    door_code: string;
 };
 
 /**
@@ -2842,6 +2890,14 @@ export type OrdersOut = {
      * Region Id
      */
     region_id: number;
+    /**
+     * Door Name
+     */
+    door_name: string;
+    /**
+     * Door Code
+     */
+    door_code: string;
     /**
      * Id
      */
@@ -2992,6 +3048,14 @@ export type OrdersOutput = {
      * Region Id
      */
     region_id: number;
+    /**
+     * Door Name
+     */
+    door_name?: string | null;
+    /**
+     * Door Code
+     */
+    door_code?: string | null;
     /**
      * Id
      */
@@ -3192,6 +3256,18 @@ export type OrdersOutputV2 = {
      * Missions
      */
     missions?: Array<MissionCommentsOutput> | null;
+    /**
+     * Unit Number
+     */
+    unit_number?: number | null;
+    /**
+     * Door Code
+     */
+    door_code?: string | null;
+    /**
+     * Door Name
+     */
+    door_name?: string | null;
 };
 
 /**
@@ -4852,9 +4928,33 @@ export type TicketUpdate = {
 };
 
 /**
+ * TimeZoneListResponse
+ */
+export type TimeZoneListResponse = {
+    /**
+     * Timezone
+     */
+    timezone: string;
+    /**
+     * Offset
+     */
+    offset: string;
+};
+
+/**
  * TimeZoneSchema
  */
 export type TimeZoneSchema = {
+    /**
+     * Timezone
+     */
+    timezone: string;
+};
+
+/**
+ * TimeZoneUpdateSchema
+ */
+export type TimeZoneUpdateSchema = {
     /**
      * Timezone
      */
@@ -4873,6 +4973,40 @@ export type TokenSchema = {
      * Refresh Token
      */
     refresh_token: string;
+};
+
+/**
+ * TransporterHubEdit
+ */
+export type TransporterHubEdit = {
+    /**
+     * Setup Time
+     */
+    setup_time: number;
+    /**
+     * Service Time Regular
+     */
+    service_time_regular: number;
+    /**
+     * Service Time Eco
+     */
+    service_time_eco: number;
+    /**
+     * Service Time Large
+     */
+    service_time_large: number;
+    /**
+     * Service Time Cold
+     */
+    service_time_cold: number;
+    /**
+     * Use Ai For Service Time Estimation
+     */
+    use_ai_for_service_time_estimation: boolean;
+    /**
+     * Transporter Fee Per Delivery
+     */
+    transporter_fee_per_delivery: number;
 };
 
 /**
@@ -5328,6 +5462,67 @@ export type V2TimezoneGetUserTimezoneResponses = {
 };
 
 export type V2TimezoneGetUserTimezoneResponse = V2TimezoneGetUserTimezoneResponses[keyof V2TimezoneGetUserTimezoneResponses];
+
+export type V2TimezoneUpdateUserTimezoneData = {
+    body: TimeZoneUpdateSchema;
+    path?: never;
+    query?: never;
+    url: '/v2/user/timezone';
+};
+
+export type V2TimezoneUpdateUserTimezoneErrors = {
+    /**
+     * Validation Error
+     */
+    422: HttpValidationError;
+};
+
+export type V2TimezoneUpdateUserTimezoneError = V2TimezoneUpdateUserTimezoneErrors[keyof V2TimezoneUpdateUserTimezoneErrors];
+
+export type V2TimezoneUpdateUserTimezoneResponses = {
+    /**
+     * Successful Response
+     */
+    200: TimeZoneSchema;
+};
+
+export type V2TimezoneUpdateUserTimezoneResponse = V2TimezoneUpdateUserTimezoneResponses[keyof V2TimezoneUpdateUserTimezoneResponses];
+
+export type V2TimezoneGetAvailableTimezonesData = {
+    body?: never;
+    path?: never;
+    query?: never;
+    url: '/v2/timezones';
+};
+
+export type V2TimezoneGetAvailableTimezonesResponses = {
+    /**
+     * Response V2 - Timezone Get Available Timezones
+     *
+     * Successful Response
+     */
+    200: Array<TimeZoneListResponse>;
+};
+
+export type V2TimezoneGetAvailableTimezonesResponse = V2TimezoneGetAvailableTimezonesResponses[keyof V2TimezoneGetAvailableTimezonesResponses];
+
+export type V2TimezoneGetCommonTimezonesData = {
+    body?: never;
+    path?: never;
+    query?: never;
+    url: '/v2/timezones/common';
+};
+
+export type V2TimezoneGetCommonTimezonesResponses = {
+    /**
+     * Response V2 - Timezone Get Common Timezones
+     *
+     * Successful Response
+     */
+    200: Array<TimeZoneListResponse>;
+};
+
+export type V2TimezoneGetCommonTimezonesResponse = V2TimezoneGetCommonTimezonesResponses[keyof V2TimezoneGetCommonTimezonesResponses];
 
 export type UserUserDetailsData = {
     body?: never;
@@ -7142,7 +7337,7 @@ export type TransporterGetASingleHubResponses = {
 export type TransporterGetASingleHubResponse = TransporterGetASingleHubResponses[keyof TransporterGetASingleHubResponses];
 
 export type TransporterEditASingleHubData = {
-    body: HubsInput;
+    body: TransporterHubEdit;
     path: {
         /**
          * Hub Id
@@ -10111,6 +10306,10 @@ export type V2OrdersCustomerListOrdersData = {
          */
         parcel_type_id?: number | null;
         /**
+         * Search
+         */
+        search?: string | null;
+        /**
          * Page
          *
          * Page number
@@ -10206,6 +10405,10 @@ export type V2OrdersTransporterListOrdersData = {
          * Parcel Type Id
          */
         parcel_type_id?: number | null;
+        /**
+         * Search
+         */
+        search?: string | null;
         /**
          * Page
          *
