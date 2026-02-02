@@ -34,7 +34,7 @@ export function useLocation(onChange?: (coords: { latitude: number; longitude: n
                 });
 
             sub = await Location.watchPositionAsync(
-                { accuracy: Location.Accuracy.High, distanceInterval: 5 },
+                { accuracy: Location.Accuracy.BestForNavigation, distanceInterval: 5 },
                 (p) => {
                     setCoords({
                         latitude: p.coords.latitude,

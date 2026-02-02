@@ -1,6 +1,5 @@
 import { MaterialCommunityIcons } from "@expo/vector-icons";
 import { Image } from "expo-image";
-import { useRouter } from "expo-router";
 import { useEffect, useState } from "react";
 import { ScrollView, StyleSheet, TextInput, View } from "react-native";
 
@@ -8,6 +7,7 @@ import Button from "@/src/components/Button";
 import { useAuthStore } from "@/src/stores/useAuthStore";
 import { lightTheme } from "@/src/utils/theme";
 import { Toast } from "toastify-react-native";
+import { useRouter } from "expo-router";
 
 const LoginScreen = () => {
     const [username, setUsername] = useState("");
@@ -20,7 +20,7 @@ const LoginScreen = () => {
 
     // Automatically navigate when logged in
     useEffect(() => {
-        if (session) router.replace("/home");
+        if (session) router.replace("/(app)");
     }, [session, router]);
 
     // Show toast when error changes

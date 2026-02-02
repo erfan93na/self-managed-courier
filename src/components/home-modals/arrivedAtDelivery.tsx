@@ -19,7 +19,7 @@ interface ArrivedAtDeliveryProps {
         name: string;
         phone: string;
         lat: number;
-        lon: number[];
+        lon: number;
         address: string;
     };
     onPress: () => void;
@@ -50,7 +50,13 @@ const ArrivedAtDelivery = forwardRef<ArrivedAtDeliveryRef, ArrivedAtDeliveryProp
         }, [routeData?.route_id, orderDetails?.id, onPress]);
 
         const callCustomer = () => Linking.openURL(`tel:${orderDetails.phone}`);
-        const openMap = () => Linking.openURL(`geo:${orderDetails.lat},${orderDetails.lon[0]}`);
+        const openMap = () => {
+            const lat = orderDetails.lat;
+            const lon = orderDetails.lon;
+
+            const url = `geo:${lat},${lon}?q=${lat},${lon}`;
+            Linking.openURL(url);
+        };
 
         // Expose bottom sheet methods
         React.useImperativeHandle(ref, () => ({

@@ -46,7 +46,11 @@ const DirectionToHub = forwardRef<DirectionToHubRef, DirectionToHubProps>(functi
             console.warn("hubLocation is invalid:", hubLocation);
             return;
         }
-        const url = `geo:${hubLocation[1]},${hubLocation[0]}`;
+
+        const lat = hubLocation[1];
+        const lon = hubLocation[0];
+
+        const url = `geo:${lat},${lon}?q=${lat},${lon}`;
         Linking.openURL(url).catch((err) => console.error("Failed to open map", err));
     };
 

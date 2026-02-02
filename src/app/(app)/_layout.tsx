@@ -17,7 +17,7 @@ function CustomDrawerContent() {
 
     const handleLogout = async () => {
         closeDrawer();
-        await signOut();
+        signOut();
     };
 
     interface MenuItem {
@@ -30,7 +30,7 @@ function CustomDrawerContent() {
     }
 
     const menuItems: MenuItem[] = [
-        { id: "home", title: "Home", icon: "home", route: "/home" },
+        { id: "home", title: "Home", icon: "home", route: "/" },
         { id: "profile", title: "Profile", icon: "account", route: "/profile" },
         {
             id: "routes",
@@ -143,7 +143,7 @@ export default function AuthenticatedLayout() {
             }}
         >
             <Drawer.Screen
-                name="home"
+                name="index"
                 options={{
                     drawerLabel: "Home",
                     title: "Home",
