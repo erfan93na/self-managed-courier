@@ -13,7 +13,6 @@ RUN npm ci
 # Copy source and build
 COPY ../ ./
 
-RUN npm run generate-openapi
 RUN npx expo export --platform web
 
 # 2) Final stage: serve via nginx
