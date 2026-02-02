@@ -1,0 +1,37 @@
+name: Deploy to Development Server
+
+on:
+  push:
+    branches:
+      - dev
+
+env:
+  SERVER_PATH: /home/${{ secrets.DEV_SERVER_USER }}/ecolosplus-dev
+      
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v6.0.1
+
+      - name: Set SSH Keys
+        uses: webfactory/ssh-agent@v0.9.1
+        with:
+          ssh-private-key: ${{ secrets.DEV_SERVER_KEY }}
+
+      - name: Rsync files to server
+        run: |
+          rsync -avz --delete \
+            -e "ssh -o StrictHostKeyChecking=no" \
+            $PWD ${{ secrets.DEV_SERVER_USER }}@${{ secrets.DEV_SERVER_IP }}:$SERVER_PATH/
+
+      - name: Restart and build the service
+        run: |
+          ssh -o StrictHostKeyChecking=no ${{ secrets.DEV_SERVER_USER }}@${{ secrets.DEV_SERVER_IP }} bash << 'EOF'
+            set -euo pipefail
+            source ~/.profile
+            cd "/home/${{ secrets.DEV_SERVER_USER }}/ecolosplus-dev/integrated"
+            typer do.py run dev reset-service --name ${{ github.event.repository.name }}
+          EOF
