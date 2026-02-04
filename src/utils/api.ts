@@ -5,7 +5,6 @@ import { useAuthStore } from "../stores/useAuthStore";
 
 export const apiClient = axios.create({
     baseURL: API_URL,
-    timeout: 10000, // auto fail after 6s
 });
 
 // Response interceptor
@@ -16,11 +15,6 @@ apiClient.interceptors.response.use(
 
         // Handle 401 Unauthorized
         if (error.response?.status === 401) {
-            await authStore.signOut();
-        }
-
-        // Handle request timeout
-        if (error.code === "ECONNABORTED" && error.message.includes("timeout")) {
             await authStore.signOut();
         }
 

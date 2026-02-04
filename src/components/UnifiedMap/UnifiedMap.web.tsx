@@ -15,7 +15,6 @@ export default function UnifiedMap(props: UnifiedMapProps) {
         nextRoute,
         routeList,
         coordinatesToDel,
-        zoomLevel = 14,
         onSelectMarker,
     } = props;
 
@@ -24,7 +23,7 @@ export default function UnifiedMap(props: UnifiedMapProps) {
             initialViewState={{
                 longitude: userCoordinates[0],
                 latitude: userCoordinates[1],
-                zoom: zoomLevel,
+                zoom: 14,
             }}
             style={{ width: "100%", height: "100%" }}
             mapStyle="mapbox://styles/mapbox/light-v11"

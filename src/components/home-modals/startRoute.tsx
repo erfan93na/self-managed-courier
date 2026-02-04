@@ -67,7 +67,7 @@ const StartRoute = forwardRef<StartRouteRef, StartRouteProps>(function StartRout
                     source={require("@/src/assets/start-route.png")}
                 />
                 <Text style={styles.text}>
-                    Please tap on `Start Route` once {"\n"} you are ready to deliver the products.
+                    Please tap on `Start Route` once {"\n"} you are ready.
                 </Text>
 
                 <Button onPress={startRoute} text="Start Route" width="90%" />

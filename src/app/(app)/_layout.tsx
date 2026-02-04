@@ -1,4 +1,5 @@
 // app/(authenticated)/_layout.tsx
+import { LocationProvider } from "@/src/components/LocationProvider";
 import { BASE_URL } from "@/src/config";
 import { useAuthStore } from "@/src/stores/useAuthStore";
 import { useCourierStore } from "@/src/stores/useCourierStore";
@@ -132,49 +133,51 @@ export default function AuthenticatedLayout() {
     }, []);
 
     return (
-        <Drawer
-            drawerContent={CustomDrawerContent}
-            screenOptions={{
-                headerStyle: {
-                    backgroundColor: lightTheme.theme.primary,
-                    borderBottomColor: "transparent",
-                },
-                headerTintColor: lightTheme.theme.white,
-            }}
-        >
-            <Drawer.Screen
-                name="index"
-                options={{
-                    drawerLabel: "Home",
-                    title: "Home",
-                    headerShown: false,
+        <LocationProvider>
+            <Drawer
+                drawerContent={CustomDrawerContent}
+                screenOptions={{
+                    headerStyle: {
+                        backgroundColor: lightTheme.theme.primary,
+                        borderBottomColor: "transparent",
+                    },
+                    headerTintColor: lightTheme.theme.white,
                 }}
-            />
-            <Drawer.Screen
-                name="profile"
-                options={{
-                    drawerLabel: "Profile",
-                    title: "Profile",
-                    headerShown: true,
-                }}
-            />
-            <Drawer.Screen
-                name="routes"
-                options={{
-                    drawerLabel: "Routes",
-                    title: "Routes",
-                    headerShown: false,
-                }}
-            />
-            <Drawer.Screen
-                name="add-order"
-                options={{
-                    drawerLabel: "Add Order",
-                    title: "Add Order",
-                    headerShown: true,
-                }}
-            />
-        </Drawer>
+            >
+                <Drawer.Screen
+                    name="index"
+                    options={{
+                        drawerLabel: "Home",
+                        title: "Home",
+                        headerShown: false,
+                    }}
+                />
+                <Drawer.Screen
+                    name="profile"
+                    options={{
+                        drawerLabel: "Profile",
+                        title: "Profile",
+                        headerShown: true,
+                    }}
+                />
+                <Drawer.Screen
+                    name="routes"
+                    options={{
+                        drawerLabel: "Routes",
+                        title: "Routes",
+                        headerShown: false,
+                    }}
+                />
+                <Drawer.Screen
+                    name="add-order"
+                    options={{
+                        drawerLabel: "Add Order",
+                        title: "Add Order",
+                        headerShown: true,
+                    }}
+                />
+            </Drawer>
+        </LocationProvider>
     );
 }
 

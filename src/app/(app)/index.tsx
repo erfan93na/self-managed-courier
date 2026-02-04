@@ -1,6 +1,6 @@
 import Mapbox, { Logger } from "@rnmapbox/maps";
 import { StatusBar } from "expo-status-bar";
-import React, { useEffect, useRef, useState } from "react";
+import React, { useEffect, useMemo, useRef, useState } from "react";
 import { Linking, StyleSheet, Text, useColorScheme, View } from "react-native";
 
 import { useCourierStore } from "@/src/stores/useCourierStore";
@@ -31,9 +31,10 @@ import LoadingBar from "@/src/components/LoadingBar/LoadingBar";
 import { LoadingOverlay } from "@/src/components/LoadingOverlay";
 import UnifiedMap from "@/src/components/UnifiedMap/UnifiedMap";
 import { MapboxAccessToken } from "@/src/config";
-import { useLocation } from "@/src/hooks/useLocation";
 import { lightTheme } from "@/src/utils/theme";
 import { useNavigation } from "expo-router";
+import { useLocation } from "@/src/hooks/useLocation";
+import ReturnToHub, { ReturnToHubRef } from "@/src/components/home-modals/returnToHub";
 
 Mapbox.setAccessToken(MapboxAccessToken);
 
@@ -44,18 +45,17 @@ const HomeScreen = () => {
     const [nextRoute, setNextRoute] = useState(false);
     const [routeList, setRouteList] = useState();
     const [coordinatesToHub, setCoordinatesToHub] = useState([]);
-    const [userCoordinates, setUserCoordinates] = useState<[number, number]>();
     const [hubLocation, setHubLocation] = useState(null);
     const [coordinatesToDel, setCoordinatesToDel] = useState(null);
     const [state, setState] = useState(null);
-    const [zoomLevel, setZoomLevel] = useState(14);
     const [orderDetails, setOrderDetails] = useState<OrdersOutput | null>(null);
     const [markerOrderIds, setMarkerOrderIds] = useState<number[] | null>(null);
     const [gpsSendInterval, setGpsSendInterval] = useState();
-    const { granted } = useLocation(({ latitude, longitude }) => {
-        setUserCoordinates([longitude, latitude]);
-    });
-
+    const { granted, coords } = useLocation();
+    const userCoordinates = useMemo(
+        () => (coords ? [coords?.longitude, coords?.latitude] : undefined),
+        [coords],
+    );
     const routeStartedRef = useRef(false);
     const fetchRouteTimeoutRef = useRef(null);
     const fetchRouteErrorTimeoutRef = useRef(null);
@@ -80,6 +80,7 @@ const HomeScreen = () => {
     const actionSheetDeliveredUndeliveredRef = useRef<DeliveryStatusRef>(null);
     const actionSheetNextDeliveryRef = useRef<NextDeliveryRef>(null);
     const actionSheetRouteComplete = useRef<RouteCompleteRef>(null);
+    const actionSheetReturnToHubRef = useRef<ReturnToHubRef>(null);
     const animationRef = useRef(undefined);
 
     // Clear all pending route fetch timeouts
@@ -171,7 +172,13 @@ const HomeScreen = () => {
             actionSheetStartRouteRef.current?.open();
         } else actionSheetStartRouteRef.current?.close();
     };
-
+    const onToggleReturnToHub = (visible = true) => {
+        if (visible) {
+            actionSheetReturnToHubRef.current?.open();
+        } else {
+            actionSheetReturnToHubRef.current?.close();
+        }
+    };
     useEffect(() => {
         animationRef.current?.play();
         fetchRoute();
@@ -415,7 +422,6 @@ const HomeScreen = () => {
                     nextRoute={nextRoute}
                     routeList={routeList}
                     coordinatesToDel={coordinatesToDel}
-                    zoomLevel={zoomLevel}
                     onSelectMarker={selectMarker}
                 />
             ) : (
@@ -466,7 +472,6 @@ const HomeScreen = () => {
                     routeStartedRef.current = true;
                     onToggleStartRoute(false);
                     setRoute([hubLocation, ...coordinatesToDel]);
-                    setZoomLevel(8);
                     onToggleDelivery(true);
                 }}
             />
@@ -503,7 +508,11 @@ const HomeScreen = () => {
                     if (markerOrderIds.length > 1) {
                         onToggleNextDelivery(true);
                     } else {
-                        onToggleRouteComplete(true);
+                        if (false) {
+                            onToggleReturnToHub(true);
+                        } else {
+                            onToggleRouteComplete(true);
+                        }
                     }
                 }}
             />
@@ -518,7 +527,16 @@ const HomeScreen = () => {
                     nextDelivery();
                 }}
             />
-
+            <ReturnToHub
+                ref={actionSheetReturnToHubRef}
+                styles={styles}
+                data={routeData}
+                hubLocation={hubLocation}
+                onPress={() => {
+                    onToggleReturnToHub(false);
+                    onToggleRouteComplete(true);
+                }}
+            />
             <RouteComplete
                 ref={actionSheetRouteComplete}
                 styles={styles}

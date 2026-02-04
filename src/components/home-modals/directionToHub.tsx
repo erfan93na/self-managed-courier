@@ -5,6 +5,8 @@ import { Image } from "expo-image";
 import React, { forwardRef } from "react";
 import { Linking, Pressable, Text, View } from "react-native";
 import CustomBottomSheet, { BottomSheetRef } from "@/src/components/CustomBottomSheet";
+import { useLocation } from "@/src/hooks/useLocation";
+import { getDistanceFromLatLonInMeters } from "@/src/utils/map";
 
 export interface DirectionToHubRef {
     open: () => void;
@@ -27,6 +29,16 @@ const DirectionToHub = forwardRef<DirectionToHubRef, DirectionToHubProps>(functi
     ref,
 ) {
     const bottomSheetRef = React.useRef<BottomSheetRef>(null);
+    const { coords } = useLocation();
+    const isWithin500m =
+        coords && hubLocation
+            ? getDistanceFromLatLonInMeters(
+                  coords.latitude,
+                  coords.longitude,
+                  hubLocation[1],
+                  hubLocation[0],
+              ) <= 500
+            : false;
 
     const arrivedAtHub = async () => {
         try {
@@ -78,7 +90,8 @@ const DirectionToHub = forwardRef<DirectionToHubRef, DirectionToHubProps>(functi
             <View style={styles.actionSheetWrap}>
                 <Image style={styles.actionSheetImage} source={require("@/src/assets/hub.png")} />
                 <Text style={styles.text}>
-                    Please tap on `Arrived At Hub` once {"\n"} you reached the hub.
+                    {!isWithin500m ? "You are too far from the hub to mark arrival.\n" : ""}
+                    Please tap on `Arrived At Hub` once you reached the hub.
                 </Text>
 
                 <Button
@@ -88,6 +101,7 @@ const DirectionToHub = forwardRef<DirectionToHubRef, DirectionToHubProps>(functi
                     }}
                     width="80%"
                     text="Arrived At Hub"
+                    disabled={!isWithin500m}
                 />
             </View>
         </CustomBottomSheet>

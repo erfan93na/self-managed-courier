@@ -3,12 +3,12 @@ import Map, { Marker } from "react-map-gl";
 import Lottie from "lottie-react";
 import CustomBottomSheet, { BottomSheetRef } from "@/src/components/CustomBottomSheet";
 import { Button } from "../ui-inputs";
-import { useLocation } from "@/src/hooks/useLocation";
 import myLocationAnimation from "@/src/assets/myLocation.json";
 import { MapboxAccessToken } from "@/src/config";
 import { Dimensions } from "react-native";
 import { MaterialIcons } from "@expo/vector-icons";
 import { LoadingOverlay } from "../LoadingOverlay";
+import { useLocation } from "@/src/hooks/useLocation";
 
 type Props = {
     initialCoordinate?: [number, number];

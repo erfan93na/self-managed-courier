@@ -29,7 +29,7 @@ const LoginScreen = () => {
     }, [error]);
 
     return (
-        <ScrollView style={{ backgroundColor: lightTheme.theme.primary }}>
+        <ScrollView style={styles.container}>
             <Image
                 source={require("@/src/assets/logo.png")}
                 style={styles.logo}
@@ -79,6 +79,10 @@ const LoginScreen = () => {
 };
 
 const styles = StyleSheet.create({
+    container: {
+        backgroundColor: lightTheme.theme.primary,
+        flex: 1,
+    },
     inputWrapper: { alignItems: "center" },
     logo: {
         width: 256,

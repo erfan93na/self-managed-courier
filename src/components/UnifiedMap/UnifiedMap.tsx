@@ -16,7 +16,6 @@ export default function UnifiedMap(props: UnifiedMapProps) {
         nextRoute,
         routeList,
         coordinatesToDel,
-        zoomLevel,
         onSelectMarker,
     } = props;
 
@@ -30,7 +29,7 @@ export default function UnifiedMap(props: UnifiedMapProps) {
             scaleBarEnabled={false}
         >
             {/* Camera */}
-            <Mapbox.Camera zoomLevel={zoomLevel} centerCoordinate={userCoordinates} />
+            <Mapbox.Camera defaultSettings={{ zoomLevel: 14 }} centerCoordinate={userCoordinates} />
 
             {/* User location marker */}
             <Mapbox.MarkerView coordinate={userCoordinates}>

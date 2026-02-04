@@ -1,4 +1,4 @@
-import { courierSetState, UndeliveredMissionStatus } from "@/openapi";
+import { courierSetState, OrdersOutput, UndeliveredMissionStatus } from "@/openapi";
 import Button from "@/src/components/Button";
 import CustomBottomSheet, { BottomSheetRef } from "@/src/components/CustomBottomSheet";
 import React, { forwardRef, useCallback, useEffect, useState } from "react";
@@ -14,10 +14,7 @@ export interface DeliveryStatusRef {
 interface DeliveryStatusProps {
     styles: any;
     onPress: () => void;
-    orderDetails: {
-        id: string;
-        address: string;
-    };
+    orderDetails: OrdersOutput;
     routeData: {
         route_id: string;
     };
@@ -37,6 +34,11 @@ const DeliveryStatus = forwardRef<DeliveryStatusRef, DeliveryStatusProps>(functi
     const [undeliveredStat, setUndeliveredStat] = useState(false);
     const [pendingAction, setPendingAction] = useState<PendingAction>(null);
     const [comment, setComment] = useState("");
+
+    const isCollection = orderDetails?.is_return;
+    const actionText = isCollection ? "Collection" : "Delivery";
+    const statusText = isCollection ? "Collected" : "Delivered";
+    const unstatusText = isCollection ? "Uncollected" : "Undelivered";
 
     useEffect(() => {
         setUndeliveredStat(false);
@@ -98,7 +100,6 @@ const DeliveryStatus = forwardRef<DeliveryStatusRef, DeliveryStatusProps>(functi
             }}
         >
             {pendingAction ? (
-                /* ================= COMMENT STEP ================= */
                 <View style={styles.actionSheetSmartWrap}>
                     <TextField
                         value={comment}
@@ -135,7 +136,6 @@ const DeliveryStatus = forwardRef<DeliveryStatusRef, DeliveryStatusProps>(functi
                     />
                 </View>
             ) : undeliveredStat ? (
-                /* ================= UNDELIVERED STATES ================= */
                 <View style={styles.actionSheetSmartWrap}>
                     <Button
                         onPress={() =>
@@ -146,7 +146,7 @@ const DeliveryStatus = forwardRef<DeliveryStatusRef, DeliveryStatusProps>(functi
                         }
                         width="85%"
                         style={{ marginBottom: 10 }}
-                        text="Undelivered Unreachable Address"
+                        text={`${unstatusText} Unreachable Address`}
                     />
                     <Button
                         onPress={() =>
@@ -157,7 +157,7 @@ const DeliveryStatus = forwardRef<DeliveryStatusRef, DeliveryStatusProps>(functi
                         }
                         width="85%"
                         style={{ marginBottom: 10 }}
-                        text="Undelivered Unreachable Customer"
+                        text={`${unstatusText} Unreachable Customer`}
                     />
                     <Button
                         onPress={() =>
@@ -167,18 +167,19 @@ const DeliveryStatus = forwardRef<DeliveryStatusRef, DeliveryStatusProps>(functi
                             })
                         }
                         width="85%"
-                        text="Undelivered Unreachable Dispatch"
+                        text={`${unstatusText} Unreachable Dispatch`}
                     />
                 </View>
             ) : (
-                /* ================= INITIAL STEP ================= */
                 <View style={styles.actionSheetSmartWrap}>
                     <Image
                         style={styles.actionSheetImage}
                         source={require("@/src/assets/delivered-undelivered.png")}
                     />
-                    <Text style={{ color: "#ACACAC", marginTop: 10 }}>Delivery Address</Text>
-                    <Text style={[styles.text, { marginTop: 0 }]}>{orderDetails?.address}</Text>
+                    <Text style={{ color: "#ACACAC", marginTop: 10 }}>{actionText} Address</Text>
+                    <Text style={[styles.text, { marginTop: 10 }]}>
+                        {orderDetails?.recipient?.address || "Address not provided"}
+                    </Text>
 
                     <View
                         style={{
@@ -191,12 +192,12 @@ const DeliveryStatus = forwardRef<DeliveryStatusRef, DeliveryStatusProps>(functi
                         <Button
                             onPress={() => setPendingAction({ type: "Delivered" })}
                             width="45%"
-                            text="Delivered"
+                            text={statusText}
                         />
                         <Button
                             onPress={() => setUndeliveredStat(true)}
                             width="45%"
-                            text="Undelivered"
+                            text={unstatusText}
                         />
                     </View>
                 </View>

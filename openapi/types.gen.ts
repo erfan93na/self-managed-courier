@@ -712,6 +712,10 @@ export type CourierRoutesOutput = {
     delivered_marker_order_ids: Array<number> | null;
     hub: CourierRoutesOutputHub | null;
     shift: CourierRoutesOutputShift | null;
+    /**
+     * Must Return
+     */
+    must_return?: boolean | null;
 };
 
 /**

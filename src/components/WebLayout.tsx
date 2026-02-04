@@ -2,9 +2,10 @@ import { Platform, useWindowDimensions, View } from "react-native";
 import { lightTheme } from "../utils/theme";
 
 export function WebLayout({ children }: { children: React.ReactNode }) {
-    const { height: windowHeight } = useWindowDimensions();
+    const { width, height } = useWindowDimensions();
+    const isDesktopWeb = Platform.OS === "web" && width >= 768;
 
-    if (Platform.OS !== "web") {
+    if (!isDesktopWeb) {
         return <>{children}</>;
     }
 
@@ -12,7 +13,7 @@ export function WebLayout({ children }: { children: React.ReactNode }) {
         <View
             style={{
                 flex: 1,
-                minHeight: windowHeight,
+                minHeight: height,
                 alignItems: "center",
                 justifyContent: "center",
                 backgroundImage: `linear-gradient(120deg, #ffffff, ${lightTheme.theme.primary}, #ffffff)`,
@@ -25,7 +26,7 @@ export function WebLayout({ children }: { children: React.ReactNode }) {
                 style={{
                     width: "100%",
                     maxWidth: 420,
-                    minHeight: windowHeight,
+                    minHeight: height,
                     backgroundColor: "#ffffff",
                     overflow: "hidden",
                 }}

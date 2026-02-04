@@ -4,8 +4,8 @@ import { View, Dimensions } from "react-native";
 import { MaterialIcons } from "@expo/vector-icons";
 import CustomBottomSheet, { BottomSheetRef } from "@/src/components/CustomBottomSheet";
 import { Button } from "../ui-inputs";
-import { useLocation } from "@/src/hooks/useLocation";
 import LottieView from "lottie-react-native";
+import { useLocation } from "@/src/hooks/useLocation";
 
 type Props = {
     initialCoordinate?: [number, number];
